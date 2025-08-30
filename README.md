@@ -1,46 +1,101 @@
-# Getting Started with Create React App
+# 進捗管理システム
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+AWS Amplifyを使用した案件進捗管理システムです。ガントチャート機能付きで、案件の作成・管理・可視化が可能です。
 
-## Available Scripts
+## 機能
 
-In the project directory, you can run:
+- 📋 **案件管理**: 案件の作成、編集、削除
+- 📊 **ガントチャート**: 視覚的な進捗管理
+- 💾 **データ永続化**: ローカルストレージでのデータ保存
+- 📱 **レスポンシブデザイン**: モバイル対応
 
-### `npm start`
+## 技術スタック
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- **フロントエンド**: React 19 + TypeScript
+- **UI**: カスタムCSS
+- **日付処理**: date-fns
+- **バックエンド**: AWS Amplify (予定)
+- **ホスティング**: AWS Amplify Hosting
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## セットアップ
 
-### `npm test`
+### 前提条件
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js (v16以上)
+- npm または yarn
+- Git
 
-### `npm run build`
+### インストール
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. リポジトリをクローン
+```bash
+git clone https://github.com/stachiba0517/mock2.git
+cd mock2/progress-management
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+2. 依存関係をインストール
+```bash
+npm install
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+3. 開発サーバーを起動
+```bash
+npm start
+```
 
-### `npm run eject`
+アプリケーションは `http://localhost:3000` で利用できます。
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## 使用方法
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 案件の作成
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+1. 「+ 新しい案件」ボタンをクリック
+2. 案件名、説明、開始日、終了日、ステータス、進捗を入力
+3. 「作成」ボタンをクリック
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+### ガントチャートの表示
 
-## Learn More
+1. 「ガントチャート」タブをクリック
+2. 全案件のガントチャートが表示されます
+3. 案件一覧から特定の案件をクリックすると、その案件のみ表示
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 案件の管理
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **表示**: 案件一覧で全案件を確認
+- **削除**: 案件カードの「×」ボタンをクリック
+- **詳細表示**: 案件カードをクリックしてガントチャート表示
+
+## プロジェクト構造
+
+```
+src/
+├── components/
+│   ├── GanttChart.tsx      # ガントチャートコンポーネント
+│   ├── ProjectForm.tsx     # 案件作成フォーム
+│   └── ProjectList.tsx     # 案件一覧表示
+├── types/
+│   └── Project.ts          # 型定義
+├── App.tsx                 # メインアプリケーション
+└── App.css                 # スタイルシート
+```
+
+## 今後の予定
+
+- [ ] AWS Amplify Datastoreの統合
+- [ ] ユーザー認証機能
+- [ ] タスク管理機能
+- [ ] チーム機能
+- [ ] 通知機能
+- [ ] エクスポート機能
+
+## ライセンス
+
+MIT License
+
+## 貢献
+
+プルリクエストやイシューの報告を歓迎します。
+
+## 作者
+
+stachiba0517
