@@ -1,0 +1,147 @@
+import React from 'react';
+import { Project, Task, GanttItem } from '../types/Project';
+import { format, differenceInDays, addDays, startOfWeek, endOfWeek } from 'date-fns';
+import { ja } from 'date-fns/locale';
+
+interface GanttChartProps {
+  projects: Project[];
+  tasks: Task[];
+  selectedProject?: Project;
+}
+
+export const GanttChart: React.FC<GanttChartProps> = ({ 
+  projects, 
+  tasks, 
+  selectedProject 
+}) => {
+  // データを統合してガントアイテムを作成
+  const ganttItems: GanttItem[] = [
+    ...projects
+      .filter(p => !selectedProject || p.id === selectedProject.id)
+      .map(p => ({
+        id: p.id,
+        name: p.name,
+        startDate: p.startDate,
+        endDate: p.endDate,
+        progress: p.progress,
+        type: 'project' as const
+      })),
+    ...tasks
+      .filter(t => !selectedProject || t.projectId === selectedProject.id)
+      .map(t => ({
+        id: t.id,
+        name: t.name,
+        startDate: t.startDate,
+        endDate: t.endDate,
+        progress: t.progress,
+        type: 'task' as const,
+        dependencies: t.dependencies
+      }))
+  ];
+
+  if (ganttItems.length === 0) {
+    return (
+      <div className="gantt-chart">
+        <h2>ガントチャート</h2>
+        <div className="empty-state">
+          <p>表示する案件またはタスクがありません。</p>
+        </div>
+      </div>
+    );
+  }
+
+  // 日付範囲を計算
+  const allDates = ganttItems.flatMap(item => [item.startDate, item.endDate]);
+  const minDate = startOfWeek(new Date(Math.min(...allDates.map(d => d.getTime()))));
+  const maxDate = endOfWeek(new Date(Math.max(...allDates.map(d => d.getTime()))));
+  
+  const totalDays = differenceInDays(maxDate, minDate) + 1;
+  const dayWidth = 40; // px per day
+  
+  // 週の配列を生成
+  const weeks: Date[] = [];
+  let currentWeek = minDate;
+  while (currentWeek <= maxDate) {
+    weeks.push(currentWeek);
+    currentWeek = addDays(currentWeek, 7);
+  }
+
+  const calculatePosition = (date: Date) => {
+    const daysDiff = differenceInDays(date, minDate);
+    return daysDiff * dayWidth;
+  };
+
+  const calculateWidth = (startDate: Date, endDate: Date) => {
+    const daysDiff = differenceInDays(endDate, startDate) + 1;
+    return daysDiff * dayWidth;
+  };
+
+  return (
+    <div className="gantt-chart">
+      <h2>ガントチャート {selectedProject && `- ${selectedProject.name}`}</h2>
+      
+      <div className="gantt-container">
+        <div className="gantt-header">
+          <div className="gantt-labels">
+            <div className="label-header">項目</div>
+          </div>
+          <div className="gantt-timeline" style={{ width: totalDays * dayWidth }}>
+            <div className="timeline-header">
+              {weeks.map((week, index) => (
+                <div 
+                  key={index} 
+                  className="week-header"
+                  style={{ 
+                    left: calculatePosition(week),
+                    width: Math.min(7 * dayWidth, totalDays * dayWidth - calculatePosition(week))
+                  }}
+                >
+                  {format(week, 'MM/dd', { locale: ja })}
+                </div>
+              ))}
+            </div>
+            <div className="timeline-grid">
+              {Array.from({ length: totalDays }, (_, i) => (
+                <div 
+                  key={i} 
+                  className="day-line"
+                  style={{ left: i * dayWidth }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="gantt-body">
+          {ganttItems.map((item, index) => (
+            <div key={item.id} className="gantt-row">
+              <div className="gantt-labels">
+                <div className={`item-label ${item.type}`}>
+                  <span className="item-name">{item.name}</span>
+                  <span className="item-progress">{item.progress}%</span>
+                </div>
+              </div>
+              <div className="gantt-timeline" style={{ width: totalDays * dayWidth }}>
+                <div 
+                  className={`gantt-bar ${item.type}`}
+                  style={{
+                    left: calculatePosition(item.startDate),
+                    width: calculateWidth(item.startDate, item.endDate)
+                  }}
+                >
+                  <div 
+                    className="progress-bar"
+                    style={{ width: `${item.progress}%` }}
+                  />
+                  <span className="bar-label">
+                    {format(item.startDate, 'MM/dd')} - {format(item.endDate, 'MM/dd')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

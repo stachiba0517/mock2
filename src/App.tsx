@@ -1,24 +1,129 @@
-import React from 'react';
-import logo from './logo.svg';
+import React, { useState, useEffect } from 'react';
+import { Project, Task } from './types/Project';
+import { ProjectForm } from './components/ProjectForm';
+import { ProjectList } from './components/ProjectList';
+import { GanttChart } from './components/GanttChart';
 import './App.css';
 
 function App() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [selectedProject, setSelectedProject] = useState<Project | undefined>();
+  const [showProjectForm, setShowProjectForm] = useState(false);
+  const [currentView, setCurrentView] = useState<'list' | 'gantt'>('list');
+
+  // ローカルストレージからデータを読み込み
+  useEffect(() => {
+    const savedProjects = localStorage.getItem('progress-management-projects');
+    const savedTasks = localStorage.getItem('progress-management-tasks');
+    
+    if (savedProjects) {
+      const parsedProjects = JSON.parse(savedProjects).map((p: any) => ({
+        ...p,
+        startDate: new Date(p.startDate),
+        endDate: new Date(p.endDate),
+        createdAt: new Date(p.createdAt),
+        updatedAt: new Date(p.updatedAt)
+      }));
+      setProjects(parsedProjects);
+    }
+    
+    if (savedTasks) {
+      const parsedTasks = JSON.parse(savedTasks).map((t: any) => ({
+        ...t,
+        startDate: new Date(t.startDate),
+        endDate: new Date(t.endDate),
+        createdAt: new Date(t.createdAt),
+        updatedAt: new Date(t.updatedAt)
+      }));
+      setTasks(parsedTasks);
+    }
+  }, []);
+
+  // データをローカルストレージに保存
+  useEffect(() => {
+    localStorage.setItem('progress-management-projects', JSON.stringify(projects));
+  }, [projects]);
+
+  useEffect(() => {
+    localStorage.setItem('progress-management-tasks', JSON.stringify(tasks));
+  }, [tasks]);
+
+  const handleCreateProject = (projectData: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const newProject: Project = {
+      ...projectData,
+      id: Date.now().toString(),
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    setProjects(prev => [...prev, newProject]);
+    setShowProjectForm(false);
+  };
+
+  const handleDeleteProject = (id: string) => {
+    if (window.confirm('この案件を削除しますか？')) {
+      setProjects(prev => prev.filter(p => p.id !== id));
+      setTasks(prev => prev.filter(t => t.projectId !== id));
+      if (selectedProject?.id === id) {
+        setSelectedProject(undefined);
+      }
+    }
+  };
+
+  const handleSelectProject = (project: Project) => {
+    setSelectedProject(project);
+    setCurrentView('gantt');
+  };
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
+      <header className="app-header">
+        <h1>進捗管理システム</h1>
+        <nav className="nav-buttons">
+          <button 
+            className={currentView === 'list' ? 'active' : ''}
+            onClick={() => setCurrentView('list')}
+          >
+            案件一覧
+          </button>
+          <button 
+            className={currentView === 'gantt' ? 'active' : ''}
+            onClick={() => setCurrentView('gantt')}
+          >
+            ガントチャート
+          </button>
+          <button 
+            className="btn-primary"
+            onClick={() => setShowProjectForm(true)}
+          >
+            + 新しい案件
+          </button>
+        </nav>
       </header>
+
+      <main className="app-main">
+        {currentView === 'list' ? (
+          <ProjectList
+            projects={projects}
+            onSelectProject={handleSelectProject}
+            onDeleteProject={handleDeleteProject}
+          />
+        ) : (
+          <GanttChart
+            projects={projects}
+            tasks={tasks}
+            selectedProject={selectedProject}
+          />
+        )}
+      </main>
+
+      {showProjectForm && (
+        <ProjectForm
+          onSubmit={handleCreateProject}
+          onCancel={() => setShowProjectForm(false)}
+        />
+      )}
     </div>
   );
 }
