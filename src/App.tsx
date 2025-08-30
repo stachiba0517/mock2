@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Project, Task } from './types/Project';
 import { ProjectForm } from './components/ProjectForm';
 import { ProjectList } from './components/ProjectList';
+import { ProjectDetail } from './components/ProjectDetail';
 import { GanttChart } from './components/GanttChart';
 import './App.css';
 
@@ -10,7 +11,7 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | undefined>();
   const [showProjectForm, setShowProjectForm] = useState(false);
-  const [currentView, setCurrentView] = useState<'list' | 'gantt'>('list');
+  const [currentView, setCurrentView] = useState<'list' | 'gantt' | 'detail'>('list');
 
   // ローカルストレージからデータを読み込み
   useEffect(() => {
@@ -73,7 +74,42 @@ function App() {
 
   const handleSelectProject = (project: Project) => {
     setSelectedProject(project);
-    setCurrentView('gantt');
+    setCurrentView('detail');
+  };
+
+  const handleCreateTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const newTask: Task = {
+      ...taskData,
+      id: Date.now().toString(),
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    setTasks(prev => [...prev, newTask]);
+  };
+
+  const handleUpdateTask = (updatedTask: Task) => {
+    setTasks(prev => prev.map(task => 
+      task.id === updatedTask.id ? updatedTask : task
+    ));
+  };
+
+  const handleDeleteTask = (id: string) => {
+    if (window.confirm('このタスクを削除しますか？')) {
+      setTasks(prev => prev.filter(task => task.id !== id));
+    }
+  };
+
+  const handleUpdateProject = (updatedProject: Project) => {
+    setProjects(prev => prev.map(project => 
+      project.id === updatedProject.id ? updatedProject : project
+    ));
+    setSelectedProject(updatedProject);
+  };
+
+  const handleBackToList = () => {
+    setCurrentView('list');
+    setSelectedProject(undefined);
   };
 
   return (
@@ -81,24 +117,28 @@ function App() {
       <header className="app-header">
         <h1>進捗管理システム</h1>
         <nav className="nav-buttons">
-          <button 
-            className={currentView === 'list' ? 'active' : ''}
-            onClick={() => setCurrentView('list')}
-          >
-            案件一覧
-          </button>
-          <button 
-            className={currentView === 'gantt' ? 'active' : ''}
-            onClick={() => setCurrentView('gantt')}
-          >
-            ガントチャート
-          </button>
-          <button 
-            className="btn-primary"
-            onClick={() => setShowProjectForm(true)}
-          >
-            + 新しい案件
-          </button>
+          {currentView !== 'detail' && (
+            <>
+              <button 
+                className={currentView === 'list' ? 'active' : ''}
+                onClick={() => setCurrentView('list')}
+              >
+                案件一覧
+              </button>
+              <button 
+                className={currentView === 'gantt' ? 'active' : ''}
+                onClick={() => setCurrentView('gantt')}
+              >
+                ガントチャート
+              </button>
+              <button 
+                className="btn-primary"
+                onClick={() => setShowProjectForm(true)}
+              >
+                + 新しい案件
+              </button>
+            </>
+          )}
         </nav>
       </header>
 
@@ -109,13 +149,23 @@ function App() {
             onSelectProject={handleSelectProject}
             onDeleteProject={handleDeleteProject}
           />
-        ) : (
+        ) : currentView === 'gantt' ? (
           <GanttChart
             projects={projects}
             tasks={tasks}
             selectedProject={selectedProject}
           />
-        )}
+        ) : currentView === 'detail' && selectedProject ? (
+          <ProjectDetail
+            project={selectedProject}
+            tasks={tasks}
+            onBack={handleBackToList}
+            onCreateTask={handleCreateTask}
+            onUpdateTask={handleUpdateTask}
+            onDeleteTask={handleDeleteTask}
+            onUpdateProject={handleUpdateProject}
+          />
+        ) : null}
       </main>
 
       {showProjectForm && (

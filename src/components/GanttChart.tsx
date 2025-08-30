@@ -14,30 +14,38 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   tasks, 
   selectedProject 
 }) => {
-  // データを統合してガントアイテムを作成
-  const ganttItems: GanttItem[] = [
-    ...projects
-      .filter(p => !selectedProject || p.id === selectedProject.id)
-      .map(p => ({
-        id: p.id,
-        name: p.name,
-        startDate: p.startDate,
-        endDate: p.endDate,
-        progress: p.progress,
-        type: 'project' as const
-      })),
-    ...tasks
-      .filter(t => !selectedProject || t.projectId === selectedProject.id)
-      .map(t => ({
-        id: t.id,
-        name: t.name,
-        startDate: t.startDate,
-        endDate: t.endDate,
-        progress: t.progress,
+  // データを統合してガントアイテムを作成（階層構造で）
+  const ganttItems: (GanttItem & { projectId?: string; assignee?: string })[] = [];
+  
+  const filteredProjects = projects.filter(p => !selectedProject || p.id === selectedProject.id);
+  
+  filteredProjects.forEach(project => {
+    // プロジェクトを追加
+    ganttItems.push({
+      id: project.id,
+      name: project.name,
+      startDate: project.startDate,
+      endDate: project.endDate,
+      progress: project.progress,
+      type: 'project' as const
+    });
+    
+    // そのプロジェクトのタスクを追加
+    const projectTasks = tasks.filter(t => t.projectId === project.id);
+    projectTasks.forEach(task => {
+      ganttItems.push({
+        id: task.id,
+        name: task.name,
+        startDate: task.startDate,
+        endDate: task.endDate,
+        progress: task.progress,
         type: 'task' as const,
-        dependencies: t.dependencies
-      }))
-  ];
+        dependencies: task.dependencies,
+        projectId: task.projectId,
+        assignee: task.assignee
+      });
+    });
+  });
 
   if (ganttItems.length === 0) {
     return (
@@ -117,7 +125,12 @@ export const GanttChart: React.FC<GanttChartProps> = ({
             <div key={item.id} className="gantt-row">
               <div className="gantt-labels">
                 <div className={`item-label ${item.type}`}>
-                  <span className="item-name">{item.name}</span>
+                  <div className="item-info">
+                    <span className="item-name">{item.name}</span>
+                    {item.type === 'task' && item.assignee && (
+                      <span className="item-assignee">👤 {item.assignee}</span>
+                    )}
+                  </div>
                   <span className="item-progress">{item.progress}%</span>
                 </div>
               </div>
