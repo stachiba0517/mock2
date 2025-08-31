@@ -45,24 +45,25 @@ export const EVMDashboard: React.FC<EVMDashboardProps> = ({
   
   return (
     <div className="evm-dashboard">
-      <h2>EVM分析</h2>
-      
-      <div className="evm-controls">
-        <div className="project-selector">
-          <label htmlFor="project-select">分析対象プロジェクト:</label>
-          <select
-            id="project-select"
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-            className="project-select"
-          >
-            <option value="">プロジェクトを選択してください</option>
-            {availableProjects.map(project => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
+      <div className="evm-header">
+        <h2>EVM分析</h2>
+        <div className="evm-controls">
+          <div className="project-selector">
+            <label htmlFor="project-select">分析対象プロジェクト:</label>
+            <select
+              id="project-select"
+              value={selectedProjectId}
+              onChange={(e) => setSelectedProjectId(e.target.value)}
+              className="project-select"
+            >
+              <option value="">プロジェクトを選択してください</option>
+              {availableProjects.map(project => (
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
       
