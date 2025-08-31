@@ -34,6 +34,55 @@ export const ProjectList: React.FC<ProjectListProps> = ({
     }
   };
 
+  // ステータス別にプロジェクトをグループ化
+  const groupedProjects = {
+    planning: projects.filter(p => p.status === 'planning'),
+    'in-progress': projects.filter(p => p.status === 'in-progress'),
+    completed: projects.filter(p => p.status === 'completed'),
+    'on-hold': projects.filter(p => p.status === 'on-hold')
+  };
+
+  const renderProjectCard = (project: Project) => (
+    <div key={project.id} className="project-card" onClick={() => onSelectProject(project)}>
+      <div className="project-header">
+        <h3>{project.name}</h3>
+        <button 
+          className="delete-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDeleteProject(project.id);
+          }}
+        >
+          ×
+        </button>
+      </div>
+      
+      <p className="project-description">{project.description}</p>
+      
+      <div className="project-meta">
+        <div className="status-badge" style={{ backgroundColor: getStatusColor(project.status) }}>
+          {getStatusText(project.status)}
+        </div>
+        <div className="progress-bar">
+          <div 
+            className="progress-fill" 
+            style={{ width: `${project.progress}%` }}
+          />
+          <span className="progress-text">{project.progress}%</span>
+        </div>
+      </div>
+      
+      <div className="project-dates">
+        <div>
+          <strong>開始:</strong> {format(project.startDate, 'yyyy/MM/dd', { locale: ja })}
+        </div>
+        <div>
+          <strong>終了:</strong> {format(project.endDate, 'yyyy/MM/dd', { locale: ja })}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="project-list">
       <h2>案件一覧</h2>
@@ -42,47 +91,54 @@ export const ProjectList: React.FC<ProjectListProps> = ({
           <p>まだ案件がありません。新しい案件を作成してください。</p>
         </div>
       ) : (
-        <div className="project-grid">
-          {projects.map(project => (
-            <div key={project.id} className="project-card" onClick={() => onSelectProject(project)}>
-              <div className="project-header">
-                <h3>{project.name}</h3>
-                <button 
-                  className="delete-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteProject(project.id);
-                  }}
-                >
-                  ×
-                </button>
-              </div>
-              
-              <p className="project-description">{project.description}</p>
-              
-              <div className="project-meta">
-                <div className="status-badge" style={{ backgroundColor: getStatusColor(project.status) }}>
-                  {getStatusText(project.status)}
-                </div>
-                <div className="progress-bar">
-                  <div 
-                    className="progress-fill" 
-                    style={{ width: `${project.progress}%` }}
-                  />
-                  <span className="progress-text">{project.progress}%</span>
-                </div>
-              </div>
-              
-              <div className="project-dates">
-                <div>
-                  <strong>開始:</strong> {format(project.startDate, 'yyyy/MM/dd', { locale: ja })}
-                </div>
-                <div>
-                  <strong>終了:</strong> {format(project.endDate, 'yyyy/MM/dd', { locale: ja })}
-                </div>
+        <div className="status-sections">
+          {/* 進行中 */}
+          {groupedProjects['in-progress'].length > 0 && (
+            <div className="status-section">
+              <h3 className="status-section-title in-progress">
+                🔄 進行中 ({groupedProjects['in-progress'].length}件)
+              </h3>
+              <div className="project-grid">
+                {groupedProjects['in-progress'].map(renderProjectCard)}
               </div>
             </div>
-          ))}
+          )}
+
+          {/* 計画中 */}
+          {groupedProjects.planning.length > 0 && (
+            <div className="status-section">
+              <h3 className="status-section-title planning">
+                📋 計画中 ({groupedProjects.planning.length}件)
+              </h3>
+              <div className="project-grid">
+                {groupedProjects.planning.map(renderProjectCard)}
+              </div>
+            </div>
+          )}
+
+          {/* 保留 */}
+          {groupedProjects['on-hold'].length > 0 && (
+            <div className="status-section">
+              <h3 className="status-section-title on-hold">
+                ⏸️ 保留 ({groupedProjects['on-hold'].length}件)
+              </h3>
+              <div className="project-grid">
+                {groupedProjects['on-hold'].map(renderProjectCard)}
+              </div>
+            </div>
+          )}
+
+          {/* 完了 */}
+          {groupedProjects.completed.length > 0 && (
+            <div className="status-section">
+              <h3 className="status-section-title completed">
+                ✅ 完了 ({groupedProjects.completed.length}件)
+              </h3>
+              <div className="project-grid">
+                {groupedProjects.completed.map(renderProjectCard)}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -101,15 +101,6 @@ export const TaskList: React.FC<TaskListProps> = ({
                 />
                 <span className="progress-value">{task.progress}%</span>
               </div>
-              <div className="progress-bar-small">
-                <div 
-                  className="progress-fill-small" 
-                  style={{ 
-                    width: `${task.progress}%`,
-                    backgroundColor: getStatusColor(task.status)
-                  }}
-                />
-              </div>
             </div>
             
             <div className="task-col-dates">

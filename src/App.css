@@ -98,6 +98,45 @@ body {
   color: #6b7280;
 }
 
+.status-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.status-section {
+  background: #fafafa;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  border: 1px solid #e5e7eb;
+}
+
+.status-section-title {
+  color: #374151;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-section-title.in-progress {
+  color: #2563eb;
+}
+
+.status-section-title.planning {
+  color: #f59e0b;
+}
+
+.status-section-title.on-hold {
+  color: #ef4444;
+}
+
+.status-section-title.completed {
+  color: #10b981;
+}
+
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -695,8 +734,8 @@ body {
 }
 
 .task-col-progress {
-  flex-direction: column !important;
-  align-items: stretch !important;
+  flex-direction: row !important;
+  align-items: center !important;
   gap: 0.5rem;
 }
 
