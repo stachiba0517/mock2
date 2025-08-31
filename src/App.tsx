@@ -14,7 +14,8 @@ function App() {
   const [selectedProject, setSelectedProject] = useState<Project | undefined>();
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>();
   const [showProjectForm, setShowProjectForm] = useState(false);
-  const [currentView, setCurrentView] = useState<'list' | 'gantt' | 'detail' | 'evm'>('list');
+  type ViewType = 'list' | 'gantt' | 'detail' | 'evm';
+  const [currentView, setCurrentView] = useState<ViewType>('list');
 
   // ローカルストレージからデータを読み込み、なければテンプレートデータを使用
   useEffect(() => {
@@ -85,7 +86,7 @@ function App() {
 
   const handleSelectProject = (project: Project) => {
     setSelectedProject(project);
-    setCurrentView('detail');
+    setCurrentView('detail' as ViewType);
   };
 
   const handleCreateTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
@@ -130,7 +131,7 @@ function App() {
     if (project) {
       setSelectedProject(project);
       setSelectedTaskId(task.id);
-      setCurrentView('detail');
+      setCurrentView('detail' as ViewType);
       // タスク編集のため、プロジェクト詳細画面に遷移
     }
   };
@@ -141,7 +142,7 @@ function App() {
       setProjects(templateData.projects);
       setTasks(templateData.tasks);
       setSelectedProject(undefined);
-      setCurrentView('list');
+      setCurrentView('list' as ViewType);
       
       // ローカルストレージもリセット
       localStorage.setItem('progress-management-projects', JSON.stringify(templateData.projects));
@@ -154,23 +155,23 @@ function App() {
       <header className="app-header">
         <h1>進捗管理システム</h1>
         <nav className="nav-buttons">
-          {currentView !== 'detail' && currentView !== 'evm' && (
+          {currentView !== ('detail' as ViewType) && currentView !== ('evm' as ViewType) && (
             <>
-              <button 
-                className={currentView === 'list' ? 'active' : ''}
-                onClick={() => setCurrentView('list')}
+                            <button
+                className={currentView === ('list' as ViewType) ? 'active' : ''}
+                onClick={() => setCurrentView('list' as ViewType)}
               >
                 案件一覧
               </button>
               <button 
-                className={currentView === 'gantt' ? 'active' : ''}
-                onClick={() => setCurrentView('gantt')}
+                className={currentView === ('gantt' as ViewType) ? 'active' : ''}
+                onClick={() => setCurrentView('gantt' as ViewType)}
               >
                 ガントチャート
               </button>
               <button 
-                className={currentView === 'evm' ? 'active' : ''}
-                onClick={() => setCurrentView('evm')}
+                className={currentView === ('evm' as ViewType) ? 'active' : ''}
+                onClick={() => setCurrentView('evm' as ViewType)}
               >
                 EVM分析
               </button>
@@ -193,26 +194,26 @@ function App() {
       </header>
 
       <main className="app-main">
-        {currentView === 'list' ? (
+        {currentView === ('list' as ViewType) ? (
           <ProjectList
             projects={projects}
             onSelectProject={handleSelectProject}
             onDeleteProject={handleDeleteProject}
           />
-        ) : currentView === 'gantt' ? (
+        ) : currentView === ('gantt' as ViewType) ? (
           <GanttChart
             projects={projects}
             tasks={tasks}
             selectedProject={selectedProject}
             onTaskClick={handleTaskClick}
           />
-        ) : currentView === 'evm' ? (
+        ) : currentView === ('evm' as ViewType) ? (
           <EVMDashboard
             projects={projects}
             tasks={tasks}
             onBack={handleBackToList}
           />
-        ) : currentView === 'detail' && selectedProject ? (
+        ) : currentView === ('detail' as ViewType) && selectedProject ? (
           <ProjectDetail
             project={selectedProject}
             tasks={tasks}

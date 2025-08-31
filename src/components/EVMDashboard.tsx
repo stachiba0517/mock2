@@ -1,12 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Project, Task } from '../types/Project';
-import { ProjectEVM } from '../types/EVM';
+
 import { EVMChart } from './EVMChart';
 import { 
   calculateProjectEVM, 
   getMetricInterpretation, 
-  formatCurrency, 
-  formatPercentage 
+  formatCurrency
 } from '../utils/evmCalculations';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';

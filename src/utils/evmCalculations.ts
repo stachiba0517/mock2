@@ -1,6 +1,6 @@
 import { Project, Task } from '../types/Project';
 import { EVMData, EVMMetrics, ProjectEVM } from '../types/EVM';
-import { differenceInDays, addDays, isBefore, isAfter, format } from 'date-fns';
+import { differenceInDays, addDays, isBefore, isAfter } from 'date-fns';
 
 // プロジェクトからEVMデータを計算
 export const calculateProjectEVM = (
@@ -38,7 +38,6 @@ const generateEVMTimeSeries = (
 ): EVMData[] => {
   const data: EVMData[] = [];
   const totalDays = differenceInDays(project.endDate, project.startDate);
-  const daysBudget = totalBudget / totalDays;
   
   // プロジェクト開始日から現在日まで、または終了日まで
   const endCalcDate = isBefore(currentDate, project.endDate) ? currentDate : project.endDate;
