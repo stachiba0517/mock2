@@ -49,7 +49,7 @@ export const EVMDashboard: React.FC<EVMDashboardProps> = ({
         <button className="btn-back" onClick={onBack}>
           ← 戻る
         </button>
-        <h1>EVM分析ダッシュボード</h1>
+        <h1>EVM分析</h1>
       </div>
       
       <div className="evm-controls">
@@ -83,93 +83,100 @@ export const EVMDashboard: React.FC<EVMDashboardProps> = ({
             </div>
           </div>
           
-          {/* 新しいレイアウト */}
-          <div className="evm-new-layout">
-            {/* 基本指標（横並び） */}
-            <div className="evm-basic-metrics-section">
-              <h3>基本指標</h3>
-              <div className="evm-basic-metrics-grid">
-                <div className="kpi-card pv">
-                  <h4>PV (計画価値)</h4>
-                  <div className="kpi-value">{formatCurrency(projectEVM.metrics.pv)}</div>
-                  <div className="kpi-description">予定された作業の価値</div>
+          {/* 3:7レイアウト */}
+          <div className="evm-main-layout">
+            {/* 左側: 基本指標（30%） */}
+            <div className="evm-left-panel">
+              <div className="evm-basic-metrics-section">
+                <h3>基本指標</h3>
+                <div className="evm-basic-metrics-grid">
+                  <div className="kpi-card pv">
+                    <h4>PV (計画価値)</h4>
+                    <div className="kpi-value">{formatCurrency(projectEVM.metrics.pv)}</div>
+                    <div className="kpi-description">予定された作業の価値</div>
+                  </div>
+                  
+                  <div className="kpi-card ev">
+                    <h4>EV (出来高価値)</h4>
+                    <div className="kpi-value">{formatCurrency(projectEVM.metrics.ev)}</div>
+                    <div className="kpi-description">完了した作業の価値</div>
+                  </div>
+                  
+                  <div className="kpi-card ac">
+                    <h4>AC (実績コスト)</h4>
+                    <div className="kpi-value">{formatCurrencyRounded(projectEVM.metrics.ac)}</div>
+                    <div className="kpi-description">実際に消費したコスト</div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 差異指標 */}
+              <div className="evm-variance-section">
+                <h3>差異指標</h3>
+                <div className="kpi-card cv">
+                  <h4>CV (コスト差異)</h4>
+                  <div className={`kpi-value ${projectEVM.metrics.cv >= 0 ? 'positive' : 'negative'}`}>
+                    {formatCurrencyRounded(projectEVM.metrics.cv)}
+                  </div>
+                  <div className="kpi-description">{interpretation?.costStatus}</div>
                 </div>
                 
-                <div className="kpi-card ev">
-                  <h4>EV (出来高価値)</h4>
-                  <div className="kpi-value">{formatCurrency(projectEVM.metrics.ev)}</div>
-                  <div className="kpi-description">完了した作業の価値</div>
+                <div className="kpi-card sv">
+                  <h4>SV (スケジュール差異)</h4>
+                  <div className={`kpi-value ${projectEVM.metrics.sv >= 0 ? 'positive' : 'negative'}`}>
+                    {formatCurrency(projectEVM.metrics.sv)}
+                  </div>
+                  <div className="kpi-description">{interpretation?.scheduleStatus}</div>
+                </div>
+              </div>
+              
+              {/* パフォーマンス指標 */}
+              <div className="evm-performance-section">
+                <h3>パフォーマンス指標</h3>
+                <div className="kpi-card cpi">
+                  <h4>CPI (コスト効率指数)</h4>
+                  <div className={`kpi-value ${projectEVM.metrics.cpi >= 1 ? 'positive' : 'negative'}`}>
+                    {projectEVM.metrics.cpi.toFixed(2)}
+                  </div>
+                  <div className="kpi-description">{interpretation?.costEfficiency}</div>
                 </div>
                 
-                <div className="kpi-card ac">
-                  <h4>AC (実績コスト)</h4>
-                  <div className="kpi-value">{formatCurrencyRounded(projectEVM.metrics.ac)}</div>
-                  <div className="kpi-description">実際に消費したコスト</div>
+                <div className="kpi-card spi">
+                  <h4>SPI (スケジュール効率指数)</h4>
+                  <div className={`kpi-value ${projectEVM.metrics.spi >= 1 ? 'positive' : 'negative'}`}>
+                    {projectEVM.metrics.spi.toFixed(2)}
+                  </div>
+                  <div className="kpi-description">{interpretation?.scheduleEfficiency}</div>
+                </div>
+                
+                <div className="kpi-card progress">
+                  <h4>進捗率</h4>
+                  <div className="kpi-value">{projectEVM.metrics.progressPercentage.toFixed(1)}%</div>
+                  <div className="kpi-description">プロジェクト完了率</div>
+                </div>
+              </div>
+              
+              {/* プロジェクト健全性 */}
+              <div className={`evm-health ${interpretation?.overallHealth.toLowerCase()}`}>
+                <h3>プロジェクト健全性</h3>
+                <div className="health-status">{interpretation?.overallHealth}</div>
+                <div className="health-details">
+                  <p><strong>コスト:</strong> {interpretation?.costStatus}</p>
+                  <p><strong>スケジュール:</strong> {interpretation?.scheduleStatus}</p>
                 </div>
               </div>
             </div>
             
-            {/* EVMグラフ（全体表示） */}
-            <div className="evm-chart-section">
-              <h3>EVMトレンド分析</h3>
-              <EVMChart data={projectEVM.evmData} />
-            </div>
-            
-            {/* EVM分析結果 */}
-            <div className="evm-analysis-section">
-              <h3>EVM分析結果</h3>
-              
-              <div className="evm-analysis-grid">
-                {/* 差異指標 */}
-                <div className="evm-variance-metrics">
-                  <h4>差異指標</h4>
-                  <div className="kpi-card cv">
-                    <h5>CV (コスト差異)</h5>
-                    <div className={`kpi-value ${projectEVM.metrics.cv >= 0 ? 'positive' : 'negative'}`}>
-                      {formatCurrencyRounded(projectEVM.metrics.cv)}
-                    </div>
-                    <div className="kpi-description">{interpretation?.costStatus}</div>
-                  </div>
-                  
-                  <div className="kpi-card sv">
-                    <h5>SV (スケジュール差異)</h5>
-                    <div className={`kpi-value ${projectEVM.metrics.sv >= 0 ? 'positive' : 'negative'}`}>
-                      {formatCurrency(projectEVM.metrics.sv)}
-                    </div>
-                    <div className="kpi-description">{interpretation?.scheduleStatus}</div>
-                  </div>
-                </div>
-                
-                {/* パフォーマンス指標 */}
-                <div className="evm-performance-metrics">
-                  <h4>パフォーマンス指標</h4>
-                  <div className="kpi-card cpi">
-                    <h5>CPI (コスト効率指数)</h5>
-                    <div className={`kpi-value ${projectEVM.metrics.cpi >= 1 ? 'positive' : 'negative'}`}>
-                      {projectEVM.metrics.cpi.toFixed(2)}
-                    </div>
-                    <div className="kpi-description">{interpretation?.costEfficiency}</div>
-                  </div>
-                  
-                  <div className="kpi-card spi">
-                    <h5>SPI (スケジュール効率指数)</h5>
-                    <div className={`kpi-value ${projectEVM.metrics.spi >= 1 ? 'positive' : 'negative'}`}>
-                      {projectEVM.metrics.spi.toFixed(2)}
-                    </div>
-                    <div className="kpi-description">{interpretation?.scheduleEfficiency}</div>
-                  </div>
-                  
-                  <div className="kpi-card progress">
-                    <h5>進捗率</h5>
-                    <div className="kpi-value">{projectEVM.metrics.progressPercentage.toFixed(1)}%</div>
-                    <div className="kpi-description">プロジェクト完了率</div>
-                  </div>
-                </div>
+            {/* 右側: EVMトレンドチャート（70%） */}
+            <div className="evm-right-panel">
+              <div className="evm-chart-section">
+                <h3>EVMトレンド分析</h3>
+                <EVMChart data={projectEVM.evmData} />
               </div>
               
               {/* 予測指標 */}
               <div className="evm-forecast">
-                <h4>完成時予測</h4>
+                <h3>完成時予測</h3>
                 <div className="forecast-grid">
                   <div className="forecast-item">
                     <label>BAC (完成時予算):</label>
@@ -187,17 +194,6 @@ export const EVMDashboard: React.FC<EVMDashboardProps> = ({
                     <label>TCPI (完成までに必要な効率指数):</label>
                     <span>{projectEVM.metrics.tcpi.toFixed(2)}</span>
                   </div>
-                </div>
-              </div>
-              
-              {/* プロジェクト健全性 */}
-              <div className={`evm-health ${interpretation?.overallHealth.toLowerCase()}`}>
-                <h4>プロジェクト健全性: {interpretation?.overallHealth}</h4>
-                <div className="health-details">
-                  <p><strong>コスト状況:</strong> {interpretation?.costStatus}</p>
-                  <p><strong>スケジュール状況:</strong> {interpretation?.scheduleStatus}</p>
-                  <p><strong>コスト効率:</strong> {interpretation?.costEfficiency}</p>
-                  <p><strong>スケジュール効率:</strong> {interpretation?.scheduleEfficiency}</p>
                 </div>
               </div>
             </div>
