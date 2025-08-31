@@ -4,6 +4,7 @@ import { ProjectForm } from './components/ProjectForm';
 import { ProjectList } from './components/ProjectList';
 import { ProjectDetail } from './components/ProjectDetail';
 import { GanttChart } from './components/GanttChart';
+import { loadTemplateData } from './data/templateData';
 import './App.css';
 
 function App() {
@@ -13,12 +14,13 @@ function App() {
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [currentView, setCurrentView] = useState<'list' | 'gantt' | 'detail'>('list');
 
-  // ローカルストレージからデータを読み込み
+  // ローカルストレージからデータを読み込み、なければテンプレートデータを使用
   useEffect(() => {
     const savedProjects = localStorage.getItem('progress-management-projects');
     const savedTasks = localStorage.getItem('progress-management-tasks');
     
-    if (savedProjects) {
+    if (savedProjects && savedTasks) {
+      // 保存されたデータがある場合は復元
       const parsedProjects = JSON.parse(savedProjects).map((p: any) => ({
         ...p,
         startDate: new Date(p.startDate),
@@ -27,9 +29,7 @@ function App() {
         updatedAt: new Date(p.updatedAt)
       }));
       setProjects(parsedProjects);
-    }
-    
-    if (savedTasks) {
+
       const parsedTasks = JSON.parse(savedTasks).map((t: any) => ({
         ...t,
         startDate: new Date(t.startDate),
@@ -38,6 +38,15 @@ function App() {
         updatedAt: new Date(t.updatedAt)
       }));
       setTasks(parsedTasks);
+    } else {
+      // 初回起動時はテンプレートデータを使用
+      const templateData = loadTemplateData();
+      setProjects(templateData.projects);
+      setTasks(templateData.tasks);
+      
+      // テンプレートデータをローカルストレージに保存
+      localStorage.setItem('progress-management-projects', JSON.stringify(templateData.projects));
+      localStorage.setItem('progress-management-tasks', JSON.stringify(templateData.tasks));
     }
   }, []);
 
@@ -112,6 +121,20 @@ function App() {
     setSelectedProject(undefined);
   };
 
+  const handleResetToTemplate = () => {
+    if (window.confirm('すべてのデータを削除してテンプレートデータに戻しますか？この操作は取り消せません。')) {
+      const templateData = loadTemplateData();
+      setProjects(templateData.projects);
+      setTasks(templateData.tasks);
+      setSelectedProject(undefined);
+      setCurrentView('list');
+      
+      // ローカルストレージもリセット
+      localStorage.setItem('progress-management-projects', JSON.stringify(templateData.projects));
+      localStorage.setItem('progress-management-tasks', JSON.stringify(templateData.tasks));
+    }
+  };
+
   return (
     <div className="App">
       <header className="app-header">
@@ -136,6 +159,13 @@ function App() {
                 onClick={() => setShowProjectForm(true)}
               >
                 + 新しい案件
+              </button>
+              <button 
+                className="btn-reset"
+                onClick={handleResetToTemplate}
+                title="テンプレートデータに戻す"
+              >
+                🔄 テンプレートに戻す
               </button>
             </>
           )}

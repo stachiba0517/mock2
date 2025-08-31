@@ -69,6 +69,18 @@ body {
   background: #059669 !important;
 }
 
+.btn-reset {
+  background: #f59e0b !important;
+  color: white !important;
+  border-color: #f59e0b !important;
+  font-size: 0.875rem;
+}
+
+.btn-reset:hover {
+  background: #d97706 !important;
+  border-color: #d97706 !important;
+}
+
 /* Main content */
 .app-main {
   padding: 2rem;
