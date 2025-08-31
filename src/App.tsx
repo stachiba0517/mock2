@@ -4,6 +4,7 @@ import { ProjectForm } from './components/ProjectForm';
 import { ProjectList } from './components/ProjectList';
 import { ProjectDetail } from './components/ProjectDetail';
 import { GanttChart } from './components/GanttChart';
+import { EVMDashboard } from './components/EVMDashboard';
 import { loadTemplateData } from './data/templateData';
 import './App.css';
 
@@ -13,7 +14,7 @@ function App() {
   const [selectedProject, setSelectedProject] = useState<Project | undefined>();
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>();
   const [showProjectForm, setShowProjectForm] = useState(false);
-  const [currentView, setCurrentView] = useState<'list' | 'gantt' | 'detail'>('list');
+  const [currentView, setCurrentView] = useState<'list' | 'gantt' | 'detail' | 'evm'>('list');
 
   // ローカルストレージからデータを読み込み、なければテンプレートデータを使用
   useEffect(() => {
@@ -153,7 +154,7 @@ function App() {
       <header className="app-header">
         <h1>進捗管理システム</h1>
         <nav className="nav-buttons">
-          {currentView !== 'detail' && (
+          {currentView !== 'detail' && currentView !== 'evm' && (
             <>
               <button 
                 className={currentView === 'list' ? 'active' : ''}
@@ -166,6 +167,12 @@ function App() {
                 onClick={() => setCurrentView('gantt')}
               >
                 ガントチャート
+              </button>
+              <button 
+                className={currentView === 'evm' ? 'active' : ''}
+                onClick={() => setCurrentView('evm')}
+              >
+                EVM分析
               </button>
               <button 
                 className="btn-primary"
@@ -198,6 +205,12 @@ function App() {
             tasks={tasks}
             selectedProject={selectedProject}
             onTaskClick={handleTaskClick}
+          />
+        ) : currentView === 'evm' ? (
+          <EVMDashboard
+            projects={projects}
+            tasks={tasks}
+            onBack={handleBackToList}
           />
         ) : currentView === 'detail' && selectedProject ? (
           <ProjectDetail
