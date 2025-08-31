@@ -113,123 +113,121 @@ export const GanttChart: React.FC<GanttChartProps> = ({
       <h2>ガントチャート {selectedProject && `- ${selectedProject.name}`}</h2>
       
       <div className="gantt-container">
-        <div className="gantt-scroll-container">
-          <div className="gantt-header">
-            <div className="gantt-labels">
-              <div className="label-header">項目</div>
+        <div className="gantt-header">
+          <div className="gantt-labels">
+            <div className="label-header">項目</div>
+          </div>
+          <div className="gantt-timeline" style={{ width: totalDays * dayWidth }}>
+            <div className="timeline-header">
+              {weeks.map((week, index) => (
+                <div 
+                  key={index} 
+                  className="week-header"
+                  style={{ 
+                    left: calculatePosition(week),
+                    width: Math.min(7 * dayWidth, totalDays * dayWidth - calculatePosition(week))
+                  }}
+                >
+                  {format(week, 'MM/dd', { locale: ja })}
+                </div>
+              ))}
             </div>
-            <div className="gantt-timeline" style={{ width: totalDays * dayWidth }}>
-              <div className="timeline-header">
-                {weeks.map((week, index) => (
-                  <div 
-                    key={index} 
-                    className="week-header"
-                    style={{ 
-                      left: calculatePosition(week),
-                      width: Math.min(7 * dayWidth, totalDays * dayWidth - calculatePosition(week))
-                    }}
-                  >
-                    {format(week, 'MM/dd', { locale: ja })}
-                  </div>
-                ))}
-              </div>
-              <div className="timeline-grid">
-                {Array.from({ length: totalDays }, (_, i) => (
-                  <div 
-                    key={i} 
-                    className="day-line"
-                    style={{ left: i * dayWidth }}
-                  />
-                ))}
-              </div>
+            <div className="timeline-grid">
+              {Array.from({ length: totalDays }, (_, i) => (
+                <div 
+                  key={i} 
+                  className="day-line"
+                  style={{ left: i * dayWidth }}
+                />
+              ))}
             </div>
           </div>
+        </div>
 
-          <div className="gantt-body">
-            {ganttItems.map((item, index) => (
-              <div 
-                key={item.id} 
-                className={`gantt-row ${item.type === 'task' ? 'clickable' : ''}`}
-                onClick={() => handleTaskClick(item)}
-              >
-                <div className="gantt-labels">
-                  <div className={`item-label ${item.type}`}>
-                    {item.type === 'project' && (
-                      <button 
-                        className="collapse-button"
-                        onClick={() => toggleProjectCollapse(item.id)}
-                        title={collapsedProjects[item.id] ? 'タスクを表示' : 'タスクを非表示'}
-                      >
-                        {collapsedProjects[item.id] ? '▶' : '▼'}
-                      </button>
-                    )}
-                    <div className="item-info">
-                      <div className="item-main-info">
-                        <span className="item-name">{item.name}</span>
-                        {item.type === 'task' && (
-                          <div className="item-details">
-                            {item.assignee && (
-                              <span className="item-assignee">👤 {item.assignee}</span>
-                            )}
-                            <span className="item-dates">
-                              📅 {format(item.startDate, 'MM/dd')} - {format(item.endDate, 'MM/dd')}
+        <div className="gantt-body">
+          {ganttItems.map((item, index) => (
+            <div 
+              key={item.id} 
+              className={`gantt-row ${item.type === 'task' ? 'clickable' : ''}`}
+              onClick={() => handleTaskClick(item)}
+            >
+              <div className="gantt-labels">
+                <div className={`item-label ${item.type}`}>
+                  {item.type === 'project' && (
+                    <button 
+                      className="collapse-button"
+                      onClick={() => toggleProjectCollapse(item.id)}
+                      title={collapsedProjects[item.id] ? 'タスクを表示' : 'タスクを非表示'}
+                    >
+                      {collapsedProjects[item.id] ? '▶' : '▼'}
+                    </button>
+                  )}
+                  <div className="item-info">
+                    <div className="item-main-info">
+                      <span className="item-name">{item.name}</span>
+                      {item.type === 'task' && (
+                        <div className="item-details">
+                          {item.assignee && (
+                            <span className="item-assignee">👤 {item.assignee}</span>
+                          )}
+                          <span className="item-dates">
+                            📅 {format(item.startDate, 'MM/dd')} - {format(item.endDate, 'MM/dd')}
+                          </span>
+                          {item.dependencies && item.dependencies.length > 0 && (
+                            <span className="item-dependencies">
+                              🔗 依存: {item.dependencies.length}件
                             </span>
-                            {item.dependencies && item.dependencies.length > 0 && (
-                              <span className="item-dependencies">
-                                🔗 依存: {item.dependencies.length}件
+                          )}
+                        </div>
+                      )}
+                      {item.type === 'project' && (
+                        <div className="project-summary">
+                          📅 {format(item.startDate, 'yyyy/MM/dd')} - {format(item.endDate, 'yyyy/MM/dd')}
+                          {(() => {
+                            const projectTasks = tasks.filter(t => t.projectId === item.id);
+                            return projectTasks.length > 0 && (
+                              <span className="task-count">
+                                📋 {projectTasks.length}件のタスク
                               </span>
-                            )}
-                          </div>
-                        )}
-                        {item.type === 'project' && (
-                          <div className="project-summary">
-                            📅 {format(item.startDate, 'yyyy/MM/dd')} - {format(item.endDate, 'yyyy/MM/dd')}
-                            {(() => {
-                              const projectTasks = tasks.filter(t => t.projectId === item.id);
-                              return projectTasks.length > 0 && (
-                                <span className="task-count">
-                                  📋 {projectTasks.length}件のタスク
-                                </span>
-                              );
-                            })()}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="item-progress-section">
-                      <span className="item-progress">{item.progress}%</span>
-                      <div className="mini-progress-bar">
-                        <div 
-                          className="mini-progress-fill"
-                          style={{ 
-                            width: `${item.progress}%`,
-                            backgroundColor: item.type === 'project' ? '#2563eb' : '#10b981'
-                          }}
-                        />
-                      </div>
+                            );
+                          })()}
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
-                <div className="gantt-timeline" style={{ width: totalDays * dayWidth }}>
-                  <div 
-                    className={`gantt-bar ${item.type}`}
-                    style={{
-                      left: calculatePosition(item.startDate),
-                      width: calculateWidth(item.startDate, item.endDate)
-                    }}
-                  >
-                    <div 
-                      className="progress-bar"
-                      style={{ width: `${item.progress}%` }}
-                    />
-                    <span className="bar-label">
-                      {format(item.startDate, 'MM/dd')} - {format(item.endDate, 'MM/dd')}
-                    </span>
+                  <div className="item-progress-section">
+                    <span className="item-progress">{item.progress}%</span>
+                    <div className="mini-progress-bar">
+                      <div 
+                        className="mini-progress-fill"
+                        style={{ 
+                          width: `${item.progress}%`,
+                          backgroundColor: item.type === 'project' ? '#2563eb' : '#10b981'
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+              <div className="gantt-timeline" style={{ width: totalDays * dayWidth }}>
+                <div 
+                  className={`gantt-bar ${item.type}`}
+                  style={{
+                    left: calculatePosition(item.startDate),
+                    width: calculateWidth(item.startDate, item.endDate)
+                  }}
+                >
+                  <div 
+                    className="progress-bar"
+                    style={{ width: `${item.progress}%` }}
+                  />
+                  <span className="bar-label">
+                    {format(item.startDate, 'MM/dd')} - {format(item.endDate, 'MM/dd')}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
