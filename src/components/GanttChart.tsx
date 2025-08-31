@@ -64,7 +64,7 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   const maxDate = endOfWeek(new Date(Math.max(...allDates.map(d => d.getTime()))));
   
   const totalDays = differenceInDays(maxDate, minDate) + 1;
-  const dayWidth = 25; // px per day (reduced from 40)
+  const dayWidth = 8; // px per day (reduced from 25 to 1/3)
   
   // 週の配列を生成
   const weeks: Date[] = [];
@@ -126,12 +126,42 @@ export const GanttChart: React.FC<GanttChartProps> = ({
               <div className="gantt-labels">
                 <div className={`item-label ${item.type}`}>
                   <div className="item-info">
-                    <span className="item-name">{item.name}</span>
-                    {item.type === 'task' && item.assignee && (
-                      <span className="item-assignee">👤 {item.assignee}</span>
-                    )}
+                    <div className="item-main-info">
+                      <span className="item-name">{item.name}</span>
+                      {item.type === 'task' && (
+                        <div className="item-details">
+                          {item.assignee && (
+                            <span className="item-assignee">👤 {item.assignee}</span>
+                          )}
+                          <span className="item-dates">
+                            📅 {format(item.startDate, 'MM/dd')} - {format(item.endDate, 'MM/dd')}
+                          </span>
+                          {item.dependencies && item.dependencies.length > 0 && (
+                            <span className="item-dependencies">
+                              🔗 依存: {item.dependencies.length}件
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {item.type === 'project' && (
+                        <div className="project-summary">
+                          📅 {format(item.startDate, 'yyyy/MM/dd')} - {format(item.endDate, 'yyyy/MM/dd')}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <span className="item-progress">{item.progress}%</span>
+                  <div className="item-progress-section">
+                    <span className="item-progress">{item.progress}%</span>
+                    <div className="mini-progress-bar">
+                      <div 
+                        className="mini-progress-fill"
+                        style={{ 
+                          width: `${item.progress}%`,
+                          backgroundColor: item.type === 'project' ? '#2563eb' : '#10b981'
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
               <div className="gantt-timeline" style={{ width: totalDays * dayWidth }}>
