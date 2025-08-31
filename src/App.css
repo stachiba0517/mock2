@@ -343,7 +343,7 @@ body {
 /* Gantt Chart */
 .gantt-chart {
   width: 100%;
-  overflow-x: auto;
+  overflow: auto;
 }
 
 .gantt-chart h2 {
@@ -355,20 +355,24 @@ body {
   background: white;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  overflow: visible;
+  overflow: hidden;
   border: 1px solid #e5e7eb;
   min-width: fit-content;
+  display: flex;
+  flex-direction: column;
 }
 
 .gantt-header {
   display: flex;
   border-bottom: 2px solid #e5e7eb;
+  flex-shrink: 0;
 }
 
 .gantt-labels {
   width: 1167px;
   background: #f9fafb;
   border-right: 1px solid #e5e7eb;
+  flex-shrink: 0;
 }
 
 .label-header {
@@ -380,7 +384,8 @@ body {
 
 .gantt-timeline {
   position: relative;
-  overflow: visible;
+  overflow: hidden;
+  flex: 1;
 }
 
 .timeline-header {
@@ -418,12 +423,15 @@ body {
 }
 
 .gantt-body {
-  overflow: visible;
+  overflow: auto;
+  flex: 1;
+  max-height: 600px;
 }
 
 .gantt-row {
   display: flex;
   border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
 }
 
 .gantt-row:hover {
@@ -1227,6 +1235,10 @@ body {
 
   .gantt-container {
     font-size: 0.875rem;
+  }
+
+  .gantt-body {
+    max-height: 400px;
   }
 
   .project-detail-header {
