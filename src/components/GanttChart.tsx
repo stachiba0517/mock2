@@ -7,12 +7,14 @@ interface GanttChartProps {
   projects: Project[];
   tasks: Task[];
   selectedProject?: Project;
+  onTaskClick?: (task: Task) => void;
 }
 
 export const GanttChart: React.FC<GanttChartProps> = ({ 
   projects, 
   tasks, 
-  selectedProject 
+  selectedProject,
+  onTaskClick
 }) => {
   // 折りたたみ状態を管理（プロジェクトIDをキーとしたオブジェクト）
   const [collapsedProjects, setCollapsedProjects] = useState<{[key: string]: boolean}>({});
@@ -23,6 +25,16 @@ export const GanttChart: React.FC<GanttChartProps> = ({
       ...prev,
       [projectId]: !prev[projectId]
     }));
+  };
+
+  // タスククリック時の処理
+  const handleTaskClick = (item: GanttItem & { projectId?: string; assignee?: string }) => {
+    if (item.type === 'task' && onTaskClick) {
+      const task = tasks.find(t => t.id === item.id);
+      if (task) {
+        onTaskClick(task);
+      }
+    }
   };
   // データを統合してガントアイテムを作成（階層構造で）
   const ganttItems: (GanttItem & { projectId?: string; assignee?: string })[] = [];
@@ -134,7 +146,11 @@ export const GanttChart: React.FC<GanttChartProps> = ({
 
         <div className="gantt-body">
           {ganttItems.map((item, index) => (
-            <div key={item.id} className="gantt-row">
+            <div 
+              key={item.id} 
+              className={`gantt-row ${item.type === 'task' ? 'clickable' : ''}`}
+              onClick={() => handleTaskClick(item)}
+            >
               <div className="gantt-labels">
                 <div className={`item-label ${item.type}`}>
                   {item.type === 'project' && (

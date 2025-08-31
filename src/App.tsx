@@ -11,6 +11,7 @@ function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | undefined>();
+  const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>();
   const [showProjectForm, setShowProjectForm] = useState(false);
   const [currentView, setCurrentView] = useState<'list' | 'gantt' | 'detail'>('list');
 
@@ -119,6 +120,18 @@ function App() {
   const handleBackToList = () => {
     setCurrentView('list');
     setSelectedProject(undefined);
+    setSelectedTaskId(undefined);
+  };
+
+  const handleTaskClick = (task: Task) => {
+    // タスクが属するプロジェクトを見つけて選択
+    const project = projects.find(p => p.id === task.projectId);
+    if (project) {
+      setSelectedProject(project);
+      setSelectedTaskId(task.id);
+      setCurrentView('detail');
+      // タスク編集のため、プロジェクト詳細画面に遷移
+    }
   };
 
   const handleResetToTemplate = () => {
@@ -184,6 +197,7 @@ function App() {
             projects={projects}
             tasks={tasks}
             selectedProject={selectedProject}
+            onTaskClick={handleTaskClick}
           />
         ) : currentView === 'detail' && selectedProject ? (
           <ProjectDetail
@@ -194,6 +208,7 @@ function App() {
             onUpdateTask={handleUpdateTask}
             onDeleteTask={handleDeleteTask}
             onUpdateProject={handleUpdateProject}
+            selectedTaskId={selectedTaskId}
           />
         ) : null}
       </main>

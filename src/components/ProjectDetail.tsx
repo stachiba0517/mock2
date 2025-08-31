@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Project, Task } from '../types/Project';
 import { TaskForm } from './TaskForm';
 import { TaskList } from './TaskList';
@@ -13,6 +13,7 @@ interface ProjectDetailProps {
   onUpdateTask: (task: Task) => void;
   onDeleteTask: (id: string) => void;
   onUpdateProject: (project: Project) => void;
+  selectedTaskId?: string;
 }
 
 export const ProjectDetail: React.FC<ProjectDetailProps> = ({
@@ -22,12 +23,24 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   onCreateTask,
   onUpdateTask,
   onDeleteTask,
-  onUpdateProject
+  onUpdateProject,
+  selectedTaskId
 }) => {
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   const projectTasks = tasks.filter(task => task.projectId === project.id);
+
+  // 選択されたタスクがある場合は編集モードを開く
+  useEffect(() => {
+    if (selectedTaskId) {
+      const taskToEdit = projectTasks.find(task => task.id === selectedTaskId);
+      if (taskToEdit) {
+        setEditingTask(taskToEdit);
+        setShowTaskForm(true);
+      }
+    }
+  }, [selectedTaskId, projectTasks]);
 
   const getStatusColor = (status: Project['status']) => {
     switch (status) {

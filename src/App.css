@@ -430,6 +430,15 @@ body {
   background: #fafafa;
 }
 
+.gantt-row.clickable {
+  cursor: pointer;
+}
+
+.gantt-row.clickable:hover {
+  background: #f0f9ff;
+  border-left: 3px solid #3b82f6;
+}
+
 .item-label {
   padding: 1rem 1.5rem;
   display: flex;
