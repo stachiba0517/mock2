@@ -46,8 +46,7 @@ export const EVMDashboard: React.FC<EVMDashboardProps> = ({
   return (
     <div className="evm-dashboard">
       <div className="evm-header">
-        <h2>EVM分析</h2>
-        <div className="evm-controls">
+        <div className="evm-title-section">
           <div className="project-selector">
             <label htmlFor="project-select">分析対象プロジェクト:</label>
             <select
@@ -64,6 +63,7 @@ export const EVMDashboard: React.FC<EVMDashboardProps> = ({
               ))}
             </select>
           </div>
+          <h2>EVM分析</h2>
         </div>
       </div>
       
@@ -157,7 +157,7 @@ export const EVMDashboard: React.FC<EVMDashboardProps> = ({
           <div className="evm-section">
             <h3>EVMトレンド分析</h3>
             <div className="evm-chart-container">
-              <EVMChart data={projectEVM.evmData} />
+              <EVMChart data={projectEVM.evmData} width={1200} height={600} />
             </div>
           </div>
           

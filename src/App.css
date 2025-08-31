@@ -1018,6 +1018,12 @@ body {
   padding: 0;
 }
 
+.evm-title-section {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
 .evm-header h2 {
   margin: 0;
   color: #374151;
@@ -1104,7 +1110,7 @@ body {
 /* EVMチャートコンテナ */
 .evm-chart-container {
   width: 100%;
-  min-height: 400px;
+  min-height: 600px;
 }
 
 /* EVM予測グリッド */
@@ -1420,6 +1426,12 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+  }
+
+  .evm-title-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 
   .evm-controls {
