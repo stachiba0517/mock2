@@ -67,6 +67,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   const handleCreateTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
     onCreateTask(taskData);
     setShowTaskForm(false);
+    // ガントチャートから遷移した場合のselectedTaskIdもクリア
+    if (selectedTaskId && onClearSelectedTask) {
+      onClearSelectedTask();
+    }
   };
 
   const handleEditTask = (task: Task) => {
@@ -229,6 +233,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             onCancel={() => {
               setShowTaskForm(false);
               setEditingTask(null);
+              // ガントチャートから遷移した場合のselectedTaskIdもクリア
+              if (selectedTaskId && onClearSelectedTask) {
+                onClearSelectedTask();
+              }
             }}
             existingTasks={projectTasks.filter(t => t.id !== editingTask.id)}
             initialData={editingTask}
@@ -237,7 +245,13 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           <TaskForm
             projectId={project.id}
             onSubmit={handleCreateTask}
-            onCancel={() => setShowTaskForm(false)}
+            onCancel={() => {
+              setShowTaskForm(false);
+              // ガントチャートから遷移した場合のselectedTaskIdもクリア
+              if (selectedTaskId && onClearSelectedTask) {
+                onClearSelectedTask();
+              }
+            }}
             existingTasks={projectTasks}
           />
         )
