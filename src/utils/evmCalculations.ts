@@ -102,13 +102,18 @@ const calculateCurrentMetrics = (
   const currentDays = differenceInDays(currentDate, project.startDate);
   const totalDays = differenceInDays(project.endDate, project.startDate);
   
-  // 基本値
+  // 基本値 - より実際の値のように変動
   const pv = Math.max(0, Math.min(totalBudget, (currentDays / totalDays) * totalBudget));
   const ev = calculateEarnedValue(tasks, currentDate, totalBudget);
-  const ac = ev * (0.9 + Math.random() * 0.2); // 実績コスト（模擬データ）
   
-  // 差異指標
-  const cv = ev - ac; // コスト差異
+  // ACをより実際的な値に調整（タスクの進捗と複雑さに基づく）
+  const projectComplexity = Math.max(0.8, Math.min(1.2, 1 + (project.progress - 50) / 100));
+  const taskEfficiency = tasks.length > 0 ? 
+    tasks.reduce((sum, task) => sum + (task.progress / 100), 0) / tasks.length : 0.5;
+  const ac = ev * (0.85 + (taskEfficiency * 0.3) + (Math.random() * 0.2) * projectComplexity);
+  
+  // 差異指標 - AC、CVを四捨五入
+  const cv = Math.round(ev - ac); // コスト差異
   const sv = ev - pv; // スケジュール差異
   
   // パフォーマンス指標
@@ -162,6 +167,11 @@ const getOverallHealth = (metrics: EVMMetrics): string => {
 // 通貨フォーマット
 export const formatCurrency = (amount: number, currency: string = '¥'): string => {
   return `${currency}${amount.toLocaleString('ja-JP')}`;
+};
+
+// 四捨五入通貨フォーマット（AC、CV用）
+export const formatCurrencyRounded = (amount: number, currency: string = '¥'): string => {
+  return `${currency}${Math.round(amount).toLocaleString('ja-JP')}`;
 };
 
 // パーセンテージフォーマット
