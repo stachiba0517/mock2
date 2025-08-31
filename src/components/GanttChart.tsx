@@ -64,7 +64,7 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   const maxDate = endOfWeek(new Date(Math.max(...allDates.map(d => d.getTime()))));
   
   const totalDays = differenceInDays(maxDate, minDate) + 1;
-  const dayWidth = 40; // px per day
+  const dayWidth = 25; // px per day (reduced from 40)
   
   // 週の配列を生成
   const weeks: Date[] = [];
