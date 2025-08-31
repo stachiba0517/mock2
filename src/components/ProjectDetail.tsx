@@ -14,6 +14,7 @@ interface ProjectDetailProps {
   onDeleteTask: (id: string) => void;
   onUpdateProject: (project: Project) => void;
   selectedTaskId?: string;
+  onClearSelectedTask?: () => void;
 }
 
 export const ProjectDetail: React.FC<ProjectDetailProps> = ({
@@ -24,7 +25,8 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   onUpdateTask,
   onDeleteTask,
   onUpdateProject,
-  selectedTaskId
+  selectedTaskId,
+  onClearSelectedTask
 }) => {
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -82,6 +84,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       onUpdateTask(updatedTask);
       setEditingTask(null);
       setShowTaskForm(false);
+      // タスク編集完了後、selectedTaskIdをクリアして画面遷移を可能にする
+      if (selectedTaskId && onClearSelectedTask) {
+        onClearSelectedTask();
+      }
     }
   };
 

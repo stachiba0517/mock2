@@ -120,8 +120,12 @@ function App() {
   };
 
   const handleBackToList = () => {
-    setCurrentView('list');
+    setCurrentView('list' as ViewType);
     setSelectedProject(undefined);
+    setSelectedTaskId(undefined);
+  };
+
+  const handleClearSelectedTask = () => {
     setSelectedTaskId(undefined);
   };
 
@@ -155,7 +159,7 @@ function App() {
       <header className="app-header">
         <h1>進捗管理システム</h1>
         <nav className="nav-buttons">
-          {currentView !== ('detail' as ViewType) && currentView !== ('evm' as ViewType) && (
+          {currentView !== ('detail' as ViewType) && (
             <>
                             <button
                 className={currentView === ('list' as ViewType) ? 'active' : ''}
@@ -223,6 +227,7 @@ function App() {
             onDeleteTask={handleDeleteTask}
             onUpdateProject={handleUpdateProject}
             selectedTaskId={selectedTaskId}
+            onClearSelectedTask={handleClearSelectedTask}
           />
         ) : null}
       </main>

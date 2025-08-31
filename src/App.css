@@ -380,7 +380,7 @@ body {
 }
 
 .gantt-labels {
-  width: 1167px;
+  width: 584px;
   background: #f9fafb;
   border-right: 1px solid #e5e7eb;
   flex-shrink: 0;
@@ -1245,7 +1245,7 @@ body {
   }
 
   .gantt-labels {
-    width: 600px;
+    width: 300px;
   }
 
   .gantt-container {
