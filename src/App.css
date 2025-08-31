@@ -363,7 +363,7 @@ body {
   background: white;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid #e5e7eb;
   min-width: fit-content;
   display: flex;
@@ -401,7 +401,8 @@ body {
 
 .gantt-timeline {
   position: relative;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: visible;
   flex: 1;
   min-width: max-content;
   background: white;
@@ -445,7 +446,7 @@ body {
 }
 
 .gantt-body {
-  overflow: auto;
+  overflow: visible;
   flex: 1;
   height: calc(100vh - 200px);
   min-height: 500px;
@@ -1001,24 +1002,23 @@ body {
   margin: 0 auto;
 }
 
-/* 左右分割レイアウト */
-.evm-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+/* 新しいEVMレイアウト */
+.evm-new-layout {
+  display: flex;
+  flex-direction: column;
   gap: 2rem;
   margin-top: 2rem;
 }
 
-.evm-left-panel,
-.evm-right-panel {
+/* 基本指標セクション（横並び） */
+.evm-basic-metrics-section {
   background: white;
   border-radius: 0.75rem;
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
-.evm-left-panel h3,
-.evm-right-panel h3 {
+.evm-basic-metrics-section h3 {
   color: #374151;
   font-size: 1.25rem;
   font-weight: 600;
@@ -1027,8 +1027,54 @@ body {
   border-bottom: 2px solid #e5e7eb;
 }
 
-.evm-left-panel h4,
-.evm-right-panel h4 {
+.evm-basic-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+/* EVMグラフセクション */
+.evm-chart-section {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.evm-chart-section h3 {
+  color: #374151;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+/* EVM分析結果セクション */
+.evm-analysis-section {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.evm-analysis-section h3 {
+  color: #374151;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.evm-analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.evm-analysis-section h4 {
   color: #374151;
   font-size: 1.125rem;
   font-weight: 600;
@@ -1036,13 +1082,11 @@ body {
   margin-top: 1.5rem;
 }
 
-.evm-left-panel h4:first-of-type,
-.evm-right-panel h4:first-of-type {
+.evm-analysis-section h4:first-of-type {
   margin-top: 0;
 }
 
-.evm-left-panel h5,
-.evm-right-panel h5 {
+.evm-analysis-section h5 {
   color: #374151;
   font-size: 1rem;
   font-weight: 600;
@@ -1398,14 +1442,20 @@ body {
     min-width: 100%;
   }
 
-  /* EVM左右分割レイアウトのレスポンシブ */
-  .evm-layout {
+  /* EVM新レイアウトのレスポンシブ */
+  .evm-basic-metrics-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 
-  .evm-left-panel,
-  .evm-right-panel {
+  .evm-analysis-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .evm-basic-metrics-section,
+  .evm-chart-section,
+  .evm-analysis-section {
     padding: 1rem;
   }
 }
