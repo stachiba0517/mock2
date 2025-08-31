@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Project, Task, GanttItem } from '../types/Project';
 import { format, differenceInDays, addDays, startOfWeek, endOfWeek } from 'date-fns';
 import { ja } from 'date-fns/locale';
@@ -14,6 +14,16 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   tasks, 
   selectedProject 
 }) => {
+  // 折りたたみ状態を管理（プロジェクトIDをキーとしたオブジェクト）
+  const [collapsedProjects, setCollapsedProjects] = useState<{[key: string]: boolean}>({});
+  
+  // プロジェクトの折りたたみ状態を切り替える
+  const toggleProjectCollapse = (projectId: string) => {
+    setCollapsedProjects(prev => ({
+      ...prev,
+      [projectId]: !prev[projectId]
+    }));
+  };
   // データを統合してガントアイテムを作成（階層構造で）
   const ganttItems: (GanttItem & { projectId?: string; assignee?: string })[] = [];
   
@@ -30,21 +40,23 @@ export const GanttChart: React.FC<GanttChartProps> = ({
       type: 'project' as const
     });
     
-    // そのプロジェクトのタスクを追加
-    const projectTasks = tasks.filter(t => t.projectId === project.id);
-    projectTasks.forEach(task => {
-      ganttItems.push({
-        id: task.id,
-        name: task.name,
-        startDate: task.startDate,
-        endDate: task.endDate,
-        progress: task.progress,
-        type: 'task' as const,
-        dependencies: task.dependencies,
-        projectId: task.projectId,
-        assignee: task.assignee
+    // 折りたたまれていない場合のみタスクを追加
+    if (!collapsedProjects[project.id]) {
+      const projectTasks = tasks.filter(t => t.projectId === project.id);
+      projectTasks.forEach(task => {
+        ganttItems.push({
+          id: task.id,
+          name: task.name,
+          startDate: task.startDate,
+          endDate: task.endDate,
+          progress: task.progress,
+          type: 'task' as const,
+          dependencies: task.dependencies,
+          projectId: task.projectId,
+          assignee: task.assignee
+        });
       });
-    });
+    }
   });
 
   if (ganttItems.length === 0) {
@@ -64,7 +76,7 @@ export const GanttChart: React.FC<GanttChartProps> = ({
   const maxDate = endOfWeek(new Date(Math.max(...allDates.map(d => d.getTime()))));
   
   const totalDays = differenceInDays(maxDate, minDate) + 1;
-  const dayWidth = 8; // px per day (reduced from 25 to 1/3)
+  const dayWidth = 12; // px per day (increased from 8 for better readability)
   
   // 週の配列を生成
   const weeks: Date[] = [];
@@ -125,6 +137,15 @@ export const GanttChart: React.FC<GanttChartProps> = ({
             <div key={item.id} className="gantt-row">
               <div className="gantt-labels">
                 <div className={`item-label ${item.type}`}>
+                  {item.type === 'project' && (
+                    <button 
+                      className="collapse-button"
+                      onClick={() => toggleProjectCollapse(item.id)}
+                      title={collapsedProjects[item.id] ? 'タスクを表示' : 'タスクを非表示'}
+                    >
+                      {collapsedProjects[item.id] ? '▶' : '▼'}
+                    </button>
+                  )}
                   <div className="item-info">
                     <div className="item-main-info">
                       <span className="item-name">{item.name}</span>
@@ -146,6 +167,14 @@ export const GanttChart: React.FC<GanttChartProps> = ({
                       {item.type === 'project' && (
                         <div className="project-summary">
                           📅 {format(item.startDate, 'yyyy/MM/dd')} - {format(item.endDate, 'yyyy/MM/dd')}
+                          {(() => {
+                            const projectTasks = tasks.filter(t => t.projectId === item.id);
+                            return projectTasks.length > 0 && (
+                              <span className="task-count">
+                                📋 {projectTasks.length}件のタスク
+                              </span>
+                            );
+                          })()}
                         </div>
                       )}
                     </div>

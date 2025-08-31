@@ -359,7 +359,7 @@ body {
 }
 
 .gantt-labels {
-  width: 1750px;
+  width: 1167px;
   background: #f9fafb;
   border-right: 1px solid #e5e7eb;
 }
@@ -430,6 +430,7 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   min-height: 80px;
+  position: relative;
 }
 
 .item-label.project {
@@ -876,6 +877,44 @@ body {
   font-size: 0.875rem;
   color: #4b5563;
   font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.task-count {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.collapse-button {
+  position: absolute;
+  left: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #374151;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  transition: all 0.2s;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.collapse-button:hover {
+  background: #f3f4f6;
+  color: #2563eb;
+}
+
+.item-label.project .item-info {
+  margin-left: 2rem;
 }
 
 .item-progress-section {
@@ -927,7 +966,7 @@ body {
   }
 
   .gantt-labels {
-    width: 800px;
+    width: 600px;
   }
 
   .gantt-container {
