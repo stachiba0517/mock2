@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Project, Task } from './types/Project';
 import { ProjectForm } from './components/ProjectForm';
+import { ProjectInput } from './components/ProjectInput';
 import { ProjectList } from './components/ProjectList';
 import { ProjectDetail } from './components/ProjectDetail';
 import { GanttChart } from './components/GanttChart';
 import { EVMDashboard } from './components/EVMDashboard';
+import Menu from './components/Menu';
 import { loadTemplateData } from './data/templateData';
 import './App.css';
 
@@ -14,8 +16,10 @@ function App() {
   const [selectedProject, setSelectedProject] = useState<Project | undefined>();
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>();
   const [showProjectForm, setShowProjectForm] = useState(false);
-  type ViewType = 'list' | 'gantt' | 'detail' | 'evm';
+  type ViewType = 'list' | 'gantt' | 'detail' | 'evm' | 'project-input';
   const [currentView, setCurrentView] = useState<ViewType>('list');
+  const [isMenuOpen, setIsMenuOpen] = useState(true);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
 
   // ローカルストレージからデータを読み込み、なければテンプレートデータを使用
   useEffect(() => {
@@ -62,6 +66,21 @@ function App() {
     localStorage.setItem('progress-management-tasks', JSON.stringify(tasks));
   }, [tasks]);
 
+  // ユーザーメニューの外側をクリックしたときに閉じる
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (isUserModalOpen && !target.closest('.user-menu-container')) {
+        setIsUserModalOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isUserModalOpen]);
+
   const handleCreateProject = (projectData: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>) => {
     const newProject: Project = {
       ...projectData,
@@ -72,6 +91,7 @@ function App() {
     
     setProjects(prev => [...prev, newProject]);
     setShowProjectForm(false);
+    setCurrentView('list' as ViewType);
   };
 
   const handleDeleteProject = (id: string) => {
@@ -156,88 +176,92 @@ function App() {
 
   return (
     <div className="App">
-      <header className="app-header">
-        <h1>進捗管理システム</h1>
-        <nav className="nav-buttons">
-          {currentView !== ('detail' as ViewType) && (
-            <>
-                            <button
-                className={currentView === ('list' as ViewType) ? 'active' : ''}
-                onClick={() => setCurrentView('list' as ViewType)}
-              >
-                案件一覧
-              </button>
-              <button 
-                className={currentView === ('gantt' as ViewType) ? 'active' : ''}
-                onClick={() => setCurrentView('gantt' as ViewType)}
-              >
-                ガントチャート
-              </button>
-              <button 
-                className={currentView === ('evm' as ViewType) ? 'active' : ''}
-                onClick={() => setCurrentView('evm' as ViewType)}
-              >
-                EVM分析
-              </button>
-              <button 
-                className="btn-primary"
-                onClick={() => setShowProjectForm(true)}
-              >
-                + 新しい案件
-              </button>
-              <button 
-                className="btn-reset"
-                onClick={handleResetToTemplate}
-                title="テンプレートデータに戻す"
-              >
-                🔄 テンプレートに戻す
-              </button>
-            </>
-          )}
-        </nav>
-      </header>
+      <Menu
+        activeTab={currentView === 'detail' ? 'list' : currentView as 'list' | 'gantt' | 'evm' | 'project-input'}
+        setActiveTab={(view) => setCurrentView(view as ViewType)}
+        isOpen={isMenuOpen}
+        onToggle={() => setIsMenuOpen(!isMenuOpen)}
+        onNewProject={() => setCurrentView('project-input' as ViewType)}
+        onResetToTemplate={handleResetToTemplate}
+      />
 
-      <main className="app-main">
-        {currentView === ('list' as ViewType) ? (
-          <ProjectList
-            projects={projects}
-            onSelectProject={handleSelectProject}
-            onDeleteProject={handleDeleteProject}
-          />
-        ) : currentView === ('gantt' as ViewType) ? (
-          <GanttChart
-            projects={projects}
-            tasks={tasks}
-            selectedProject={selectedProject}
-            onTaskClick={handleTaskClick}
-          />
-        ) : currentView === ('evm' as ViewType) ? (
-          <EVMDashboard
-            projects={projects}
-            tasks={tasks}
-            onBack={handleBackToList}
-          />
-        ) : currentView === ('detail' as ViewType) && selectedProject ? (
-          <ProjectDetail
-            project={selectedProject}
-            tasks={tasks}
-            onBack={handleBackToList}
-            onCreateTask={handleCreateTask}
-            onUpdateTask={handleUpdateTask}
-            onDeleteTask={handleDeleteTask}
-            onUpdateProject={handleUpdateProject}
-            selectedTaskId={selectedTaskId}
-            onClearSelectedTask={handleClearSelectedTask}
-          />
-        ) : null}
-      </main>
+      <div className={`app-content ${isMenuOpen ? 'menu-open' : 'menu-closed'}`}>
+        <header className="app-header">
+          <h1>進捗管理システム</h1>
+          <div className="header-stats">
+            <div className="header-user">
+              <div className="user-menu-container">
+                <div className="user-info" onClick={() => setIsUserModalOpen((v) => !v)} aria-haspopup="menu" aria-expanded={isUserModalOpen}>
+                  <div className="user-details">
+                    <span className="user-role">システム管理者</span>
+                    <span className="user-caret">{isUserModalOpen ? '▲' : '▼'}</span>
+                  </div>
+                </div>
+                {isUserModalOpen && (
+                  <div className="user-menu" role="menu">
+                    <div className="user-menu-header">システム太郎</div>
+                    <button className="user-menu-item" role="menuitem">マイページ</button>
+                    <div className="user-menu-sep" />
+                    <button className="user-menu-item" role="menuitem">個人設定</button>
+                    <button className="user-menu-item" role="menuitem">パスワード変更</button>
+                    <button className="user-menu-item" role="menuitem">メールアドレス変更</button>
+                    <button className="user-menu-item" role="menuitem">ソーシャルログイン設定</button>
+                    <div className="user-menu-sep" />
+                    <button className="user-menu-item danger" role="menuitem" onClick={() => setIsUserModalOpen(false)}>ログアウト</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </header>
 
-      {showProjectForm && (
-        <ProjectForm
-          onSubmit={handleCreateProject}
-          onCancel={() => setShowProjectForm(false)}
-        />
-      )}
+        <main className="app-main">
+          {currentView === ('list' as ViewType) ? (
+            <ProjectList
+              projects={projects}
+              onSelectProject={handleSelectProject}
+              onDeleteProject={handleDeleteProject}
+            />
+          ) : currentView === ('project-input' as ViewType) ? (
+            <ProjectInput
+              onSubmit={handleCreateProject}
+              onCancel={() => setCurrentView('list' as ViewType)}
+            />
+          ) : currentView === ('gantt' as ViewType) ? (
+            <GanttChart
+              projects={projects}
+              tasks={tasks}
+              selectedProject={selectedProject}
+              onTaskClick={handleTaskClick}
+            />
+          ) : currentView === ('evm' as ViewType) ? (
+            <EVMDashboard
+              projects={projects}
+              tasks={tasks}
+              onBack={handleBackToList}
+            />
+          ) : currentView === ('detail' as ViewType) && selectedProject ? (
+            <ProjectDetail
+              project={selectedProject}
+              tasks={tasks}
+              onBack={handleBackToList}
+              onCreateTask={handleCreateTask}
+              onUpdateTask={handleUpdateTask}
+              onDeleteTask={handleDeleteTask}
+              onUpdateProject={handleUpdateProject}
+              selectedTaskId={selectedTaskId}
+              onClearSelectedTask={handleClearSelectedTask}
+            />
+          ) : null}
+        </main>
+
+        {showProjectForm && (
+          <ProjectForm
+            onSubmit={handleCreateProject}
+            onCancel={() => setShowProjectForm(false)}
+          />
+        )}
+      </div>
     </div>
   );
 }
