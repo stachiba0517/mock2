@@ -36,6 +36,10 @@ const loadSaved = () => {
   return loadTemplateData();
 };
 
+// これより狭い画面では、左のメニューを閉じておき、開いたときは本文の上に重ねる
+const WIDE = 1200;
+const isWide = () => window.innerWidth >= WIDE;
+
 const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}`;
 
 function App() {
@@ -44,6 +48,7 @@ function App() {
   const [tasks, setTasks] = useState<Task[]>(data.tasks);
   const [route, setRoute] = useState<Route>(parseRoute);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(isWide);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -53,6 +58,7 @@ function App() {
         // タスクの入力欄を開閉しただけならスクロールは戻さない
         const samePage = 'projectId' in prev && 'projectId' in next && prev.view === next.view && prev.projectId === next.projectId;
         if (!samePage) mainRef.current?.scrollTo(0, 0);
+        if (!isWide()) setIsMenuOpen(false);
         return next;
       });
     };
@@ -146,10 +152,10 @@ function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app ${isMenuOpen ? 'menu-open' : 'menu-closed'}`}>
       <header className="header">
+        <button className="menu-toggle" onClick={() => setIsMenuOpen(v => !v)} aria-label="メニュー" aria-expanded={isMenuOpen}>☰</button>
         <h1 className="brand"><span className="brand-mark">進</span>進捗管理</h1>
-        <Menu active={menuOf(route)} onSelect={id => go(id === 'home' ? '/' : `/${id}`)} />
         <div className="user-menu-container">
           <button className="user-button" onClick={() => setIsUserMenuOpen(v => !v)}>
             <span className="avatar">橘</span>橘真弥 ▾
@@ -167,9 +173,19 @@ function App() {
         </div>
       </header>
 
-      <main className="main" ref={mainRef}>
-        {renderPage()}
-      </main>
+      <div className="body">
+        <Menu
+          active={menuOf(route)}
+          projectId={'projectId' in route ? route.projectId : undefined}
+          projects={projects}
+          tasks={tasks}
+          onSelect={id => go(id === 'home' ? '/' : `/${id}`)}
+          onOpenProject={id => go(`/projects/${id}`)}
+        />
+        <main className="main" ref={mainRef}>
+          {renderPage()}
+        </main>
+      </div>
     </div>
   );
 }
