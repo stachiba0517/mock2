@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Pill from '../Pill';
 import { Project, Task } from '../types/Project';
 import { BASE_DATE, shortDate, yen, getProjectEVM, getEVMSeries, ProjectEVM } from '../logic';
 
 const ratio = (n: number) => n.toFixed(2);
+const fmtDateSlash = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '/');
 
 export default function EVM({ projects, tasks }: { projects: Project[]; tasks: Task[] }) {
   const evms = projects.map(p => getProjectEVM(p, tasks)).filter(e => e.tasks.length > 0);
@@ -71,7 +72,7 @@ export default function EVM({ projects, tasks }: { projects: Project[]; tasks: T
         </table>
       </div>
 
-      {selected && <EVMChart evm={selected} />}
+      {selected && <EVMChart key={selected.project.id} evm={selected} />}
     </div>
   );
 }
@@ -82,6 +83,8 @@ const PAD = { left: 64, right: 16, top: 16, bottom: 28 };
 
 function EVMChart({ evm }: { evm: ProjectEVM }) {
   const points = getEVMSeries(evm);
+  const [hover, setHover] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   if (points.length < 2) return null;
 
   const t0 = points[0].date.getTime();
@@ -105,6 +108,20 @@ function EVMChart({ evm }: { evm: ProjectEVM }) {
   const base = BASE_DATE.getTime();
   const showBase = base > t0 && base < t1;
 
+  // マウスの位置にいちばん近い日の点を選ぶ
+  const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = ((e.clientX - rect.left) / rect.width) * W;
+    let best = 0;
+    points.forEach((p, i) => {
+      if (Math.abs(sx(p.date.getTime()) - x) < Math.abs(sx(points[best].date.getTime()) - x)) best = i;
+    });
+    setHover(best);
+  };
+  const hp = hover === null ? null : points[hover];
+  const hx = hp ? sx(hp.date.getTime()) : 0;
+
   return (
     <section className="chart-box">
       <div className="section-head">
@@ -116,7 +133,9 @@ function EVMChart({ evm }: { evm: ProjectEVM }) {
           <i className="c-bac" />予算（BAC）
         </span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="evm-chart" role="img" aria-label={`${evm.project.name} のEVMグラフ`}>
+      <div className="chart-area">
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="evm-chart" role="img" aria-label={`${evm.project.name} のEVMグラフ`}
+        onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
         {ticks.map(v => (
           <g key={v}>
             <line x1={PAD.left} x2={W - PAD.right} y1={sy(v)} y2={sy(v)} className="grid" />
@@ -136,7 +155,30 @@ function EVMChart({ evm }: { evm: ProjectEVM }) {
         <path d={path('pv')} className="pv" />
         <path d={path('ac')} className="ac" />
         <path d={path('ev')} className="ev" />
+        {hp && (
+          <g className="hover">
+            <line x1={hx} x2={hx} y1={PAD.top} y2={H - PAD.bottom} />
+            <circle cx={hx} cy={sy(hp.pv)} r={4} className="pv" />
+            {hp.ac !== null && <circle cx={hx} cy={sy(hp.ac)} r={4} className="ac" />}
+            {hp.ev !== null && <circle cx={hx} cy={sy(hp.ev)} r={4} className="ev" />}
+          </g>
+        )}
+        <rect x={PAD.left} y={PAD.top} width={W - PAD.left - PAD.right} height={H - PAD.top - PAD.bottom} className="hit" />
       </svg>
+      {hp && (
+        <div className={`chart-tip ${hx > W * 0.6 ? 'left' : ''}`} style={{ left: `${(hx / W) * 100}%` }}>
+          <div className="tip-date">{fmtDateSlash(hp.date)}</div>
+          <dl>
+            <dt><i className="c-pv" />計画（PV）</dt><dd>{yen(hp.pv)}</dd>
+            <dt><i className="c-ev" />出来高（EV）</dt><dd>{hp.ev !== null ? yen(hp.ev) : '—'}</dd>
+            <dt><i className="c-ac" />使った費用（AC）</dt><dd>{hp.ac !== null ? yen(hp.ac) : '—'}</dd>
+            {hp.ev !== null && hp.pv > 0 && <><dt>SPI</dt><dd>{ratio(hp.ev / hp.pv)}</dd></>}
+            {hp.ev !== null && hp.ac !== null && hp.ac > 0 && <><dt>CPI</dt><dd>{ratio(hp.ev / hp.ac)}</dd></>}
+            <dt><i className="c-bac" />予算（BAC）</dt><dd>{yen(evm.bac)}</dd>
+          </dl>
+        </div>
+      )}
+      </div>
     </section>
   );
 }

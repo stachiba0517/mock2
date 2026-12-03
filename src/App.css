@@ -1009,6 +1009,76 @@ button.danger {
   gap: 8px;
 }
 
+.chart-area {
+  position: relative;
+}
+
+.evm-chart .hit {
+  fill: transparent;
+}
+
+.evm-chart .hover line {
+  stroke: #9aa5b1;
+  stroke-dasharray: 3 3;
+}
+
+.evm-chart .hover circle {
+  fill: #fff;
+  stroke-width: 2.5;
+}
+
+.chart-tip {
+  position: absolute;
+  top: 8px;
+  transform: translateX(14px);
+  min-width: 210px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 8px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.chart-tip.left {
+  transform: translateX(calc(-100% - 14px));
+}
+
+.tip-date {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.chart-tip dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 16px;
+  margin: 0;
+}
+
+.chart-tip dt {
+  color: var(--muted);
+}
+
+.chart-tip dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-tip i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.chart-tip .c-pv { background: #9aa5b1; }
+.chart-tip .c-ev { background: var(--accent); }
+.chart-tip .c-ac { background: #d97706; }
+.chart-tip .c-bac { height: 0; border-top: 2px dashed #6b7280; }
+
 .evm-chart {
   display: block;
   width: 100%;
