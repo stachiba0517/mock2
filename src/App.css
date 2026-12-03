@@ -476,50 +476,107 @@ textarea:focus {
   color: var(--accent-text);
 }
 
-/* ホーム：左に数字、右に中身 */
-.kpi-row {
-  --tone: #1f2933;
+/* ホーム：上に数字のカード、下に選んだカードの表 */
+.stat-cards {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  margin-bottom: 16px;
-}
-.kpi-red { --tone: #c0392b; }
-.kpi-green { --tone: var(--accent); }
-
-.kpi-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 20px;
-  background: none;
-  border: none;
-  border-right: 1px solid #e5e9ee;
   text-align: left;
   cursor: pointer;
-  font: inherit;
-  color: #1f2933;
 }
-.kpi-card:hover .kpi-label { text-decoration: underline; }
-.kpi-label { font-size: 14px; color: #5b6573; }
-.kpi-value {
-  font-size: 32px;
+
+.stat-card:hover {
+  background: #fff;
+  border-color: #c9d1da;
+}
+
+.stat-card.selected {
+  padding: 17px 19px;
+  border: 2px solid var(--accent);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stat-value {
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--tone);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.kpi-value small { font-size: 14px; font-weight: 400; margin-left: 4px; color: #5b6573; }
-.kpi-sub { font-size: 12px; color: #5b6573; }
-.kpi-body { padding: 12px 16px; min-width: 0; overflow-x: auto; }
-.kpi-body .table { margin: 0; border: none; border-radius: 0; }
 
-@media (max-width: 1200px) {
-  .kpi-row { grid-template-columns: 1fr; }
-  .kpi-card { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 12px; padding: 12px 16px 0; border-right: none; }
+.stat-card.alert .stat-value {
+  color: var(--danger);
+}
+
+.stat-value small {
+  font-size: 14px;
+  font-weight: 400;
+  margin-left: 4px;
+  color: var(--muted);
+}
+
+.stat-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stat-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stat-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-panel-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.stat-panel-body {
+  overflow-x: auto;
+}
+
+.stat-panel-body .table {
+  border: none;
+  border-radius: 0;
+}
+
+.stat-panel-body .table th:first-child,
+.stat-panel-body .table td:first-child {
+  padding-left: 20px;
+}
+
+.stat-panel-body .table th:last-child,
+.stat-panel-body .table td:last-child {
+  padding-right: 20px;
+}
+
+@media (max-width: 1100px) {
+  .stat-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* フォーム */
