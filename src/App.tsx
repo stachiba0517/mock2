@@ -148,27 +148,28 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <h1>進捗管理システム</h1>
+        <h1 className="brand"><span className="brand-mark">進</span>進捗管理</h1>
+        <Menu active={menuOf(route)} onSelect={id => go(id === 'home' ? '/' : `/${id}`)} />
         <div className="user-menu-container">
           <button className="user-button" onClick={() => setIsUserMenuOpen(v => !v)}>
-            橘真弥 ▾
+            <span className="avatar">橘</span>橘真弥 ▾
           </button>
           {isUserMenuOpen && (
             <div className="user-menu">
               <button>個人設定</button>
               <button>パスワード変更</button>
+              <hr />
+              <button onClick={() => { setIsUserMenuOpen(false); resetData(); }}>初期データに戻す</button>
+              <hr />
               <button onClick={() => setIsUserMenuOpen(false)}>ログアウト</button>
             </div>
           )}
         </div>
       </header>
 
-      <div className="body">
-        <Menu active={menuOf(route)} onSelect={id => go(id === 'home' ? '/' : `/${id}`)} onReset={resetData} />
-        <main className="main" ref={mainRef}>
-          {renderPage()}
-        </main>
-      </div>
+      <main className="main" ref={mainRef}>
+        {renderPage()}
+      </main>
     </div>
   );
 }
