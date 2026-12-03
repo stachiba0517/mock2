@@ -1,0 +1,201 @@
+import React from 'react';
+import KpiRow from '../KpiRow';
+import Pill from '../Pill';
+import { Project, Task } from '../types/Project';
+import { BASE_DATE, SOON_DAYS, fmtDate, shortDate, yen, pct, getTaskState, getProjectEVM, isDelayed, TaskState } from '../logic';
+import { go } from '../route';
+
+const lateText = (s: TaskState) =>
+  s.judgement === '期限超過' ? `${s.overdueDays}日超過` : `予定より${Math.round(s.delayPoints)}%`;
+
+export default function Home({ projects, tasks }: { projects: Project[]; tasks: Task[] }) {
+  const projectName = (id: string) => projects.find(p => p.id === id)?.name || '—';
+  const openTask = (t: Task) => go(`/projects/${t.projectId}/tasks/${t.id}`);
+
+  const evms = projects.map(p => getProjectEVM(p, tasks));
+  const active = evms.filter(e => e.judgement !== '完了');
+  const activeIds = new Set(active.map(e => e.project.id));
+  const states = tasks.filter(t => activeIds.has(t.projectId)).map(getTaskState);
+
+  const delayed = states.filter(isDelayed).sort((a, b) => b.overdueDays - a.overdueDays || b.delayPoints - a.delayPoints);
+  const overdueCount = delayed.filter(s => s.judgement === '期限超過').length;
+
+  const byVariance = [...active].filter(e => e.tasks.length > 0).sort((a, b) => b.variance - a.variance);
+  const overBudget = byVariance.filter(e => e.isOverBudget);
+  const overAmount = overBudget.reduce((s, e) => s + e.variance, 0);
+
+  const soon = states.filter(s => s.isSoon).sort((a, b) => a.daysToDue - b.daysToDue);
+  const doneCount = evms.length - active.length;
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <h2>ホーム</h2>
+        <span className="note">基準日 {fmtDate(BASE_DATE)}</span>
+      </div>
+
+      <KpiRow
+        tone={delayed.length > 0 ? 'red' : 'green'}
+        label="遅れているタスク"
+        value={delayed.length}
+        unit="件"
+        sub={`期限超過 ${overdueCount} 件 / 予定より遅れ ${delayed.length - overdueCount} 件`}
+        onClick={() => go('/gantt')}
+      >
+        <table className="table">
+          <thead>
+            <tr>
+              <th>判定</th>
+              <th>案件</th>
+              <th>タスク</th>
+              <th>担当</th>
+              <th>期限</th>
+              <th className="num">進捗</th>
+              <th className="num">予定</th>
+              <th className="num">遅れ</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {delayed.map(s => (
+              <tr key={s.task.id}>
+                <td><Pill label={s.judgement} /></td>
+                <td className="wrap">{projectName(s.task.projectId)}</td>
+                <td className="wrap strong">{s.task.name}</td>
+                <td>{s.task.assignee || '—'}</td>
+                <td>{shortDate(s.task.endDate)}</td>
+                <td className="num">{s.task.progress}%</td>
+                <td className="num">{pct(s.planned)}</td>
+                <td className="num minus strong">{lateText(s)}</td>
+                <td className="actions"><button className="link" onClick={() => openTask(s.task)}>進捗を更新</button></td>
+              </tr>
+            ))}
+            {delayed.length === 0 && (
+              <tr><td colSpan={9} className="empty">遅れているタスクはありません</td></tr>
+            )}
+          </tbody>
+        </table>
+      </KpiRow>
+
+      <KpiRow
+        tone={overBudget.length > 0 ? 'red' : 'green'}
+        label="予算超過の見込み"
+        value={yen(overAmount)}
+        sub={`${overBudget.length} 案件`}
+        onClick={() => go('/evm')}
+      >
+        <table className="table">
+          <thead>
+            <tr>
+              <th>判定</th>
+              <th>案件</th>
+              <th>顧客</th>
+              <th className="num">予算</th>
+              <th className="num">使った費用</th>
+              <th className="num">進捗</th>
+              <th className="num">完成時の見込み</th>
+              <th className="num">予算との差</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {byVariance.map(e => (
+              <tr key={e.project.id}>
+                <td><Pill label={e.isOverBudget ? '予算超過' : e.judgement} /></td>
+                <td className="wrap strong">{e.project.name}</td>
+                <td className="wrap">{e.project.client || '—'}</td>
+                <td className="num">{yen(e.bac)}</td>
+                <td className="num">{yen(e.ac)}</td>
+                <td className="num">{pct(e.progress)}</td>
+                <td className="num">{yen(e.eac)}</td>
+                <td className={`num ${e.variance > 0 ? 'minus strong' : ''}`}>{e.variance > 0 ? '+' : ''}{yen(e.variance)}</td>
+                <td className="actions"><button className="link" onClick={() => go(`/projects/${e.project.id}`)}>開く</button></td>
+              </tr>
+            ))}
+            {byVariance.length === 0 && (
+              <tr><td colSpan={9} className="empty">進行中の案件はありません</td></tr>
+            )}
+          </tbody>
+        </table>
+      </KpiRow>
+
+      <KpiRow
+        tone="gray"
+        label="期限が近いタスク"
+        value={soon.length}
+        unit="件"
+        sub={`${SOON_DAYS}日以内`}
+        onClick={() => go('/gantt')}
+      >
+        <table className="table">
+          <thead>
+            <tr>
+              <th>期限</th>
+              <th className="num">残り</th>
+              <th>案件</th>
+              <th>タスク</th>
+              <th>担当</th>
+              <th className="num">進捗</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {soon.map(s => (
+              <tr key={s.task.id}>
+                <td>{shortDate(s.task.endDate)}</td>
+                <td className="num">{s.daysToDue === 0 ? '今日' : `${s.daysToDue}日`}</td>
+                <td className="wrap">{projectName(s.task.projectId)}</td>
+                <td className="wrap strong">{s.task.name}</td>
+                <td>{s.task.assignee || '—'}</td>
+                <td className="num">{s.task.progress}%</td>
+                <td className="actions"><button className="link" onClick={() => openTask(s.task)}>進捗を更新</button></td>
+              </tr>
+            ))}
+            {soon.length === 0 && (
+              <tr><td colSpan={7} className="empty">期限が近いタスクはありません</td></tr>
+            )}
+          </tbody>
+        </table>
+      </KpiRow>
+
+      <KpiRow
+        tone="gray"
+        label="進行中の案件"
+        value={active.length}
+        unit="件"
+        sub={`完了 ${doneCount} 件`}
+        onClick={() => go('/projects')}
+      >
+        <table className="table">
+          <thead>
+            <tr>
+              <th>案件</th>
+              <th>顧客</th>
+              <th>期間</th>
+              <th>進捗</th>
+              <th className="num">予定</th>
+              <th className="num">遅れタスク</th>
+              <th>判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            {active.map(e => (
+              <tr key={e.project.id}>
+                <td className="wrap strong"><button className="link plain" onClick={() => go(`/projects/${e.project.id}`)}>{e.project.name}</button></td>
+                <td className="wrap">{e.project.client || '—'}</td>
+                <td>{shortDate(e.project.startDate)}〜{shortDate(e.project.endDate)}</td>
+                <td>
+                  <span className={`meter ${e.isBehind ? 'late' : ''}`}><span style={{ width: pct(e.progress) }} /></span>
+                  {pct(e.progress)}
+                </td>
+                <td className="num">{pct(e.planned)}</td>
+                <td className={`num ${e.delayedTasks > 0 ? 'minus strong' : ''}`}>{e.delayedTasks > 0 ? `${e.delayedTasks}件` : '—'}</td>
+                <td><Pill label={e.judgement} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </KpiRow>
+    </div>
+  );
+}

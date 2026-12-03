@@ -1,267 +1,183 @@
-import React, { useState, useEffect } from 'react';
-import { Project, Task } from './types/Project';
-import { ProjectForm } from './components/ProjectForm';
-import { ProjectInput } from './components/ProjectInput';
-import { ProjectList } from './components/ProjectList';
-import { ProjectDetail } from './components/ProjectDetail';
-import { GanttChart } from './components/GanttChart';
-import { EVMDashboard } from './components/EVMDashboard';
-import Menu from './components/Menu';
-import { loadTemplateData } from './data/templateData';
+import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
+import Menu from './Menu';
+import { Project, Task } from './types/Project';
+import { loadTemplateData } from './data/templateData';
+import { trackEvent, trackPage } from './analytics';
+import { Route, parseRoute, go, menuOf, titleOf } from './route';
+import Home from './pages/Home';
+import ProjectList from './pages/ProjectList';
+import ProjectDetail from './pages/ProjectDetail';
+import ProjectForm from './pages/ProjectForm';
+import Gantt from './pages/Gantt';
+import EVM from './pages/EVM';
+import Reports from './pages/Reports';
+
+// データはブラウザ（localStorage）に保存する
+const KEY_PROJECTS = 'progress-management-v2-projects';
+const KEY_TASKS = 'progress-management-v2-tasks';
+const DATE_KEYS = ['startDate', 'endDate', 'createdAt', 'updatedAt'];
+
+const reviveDates = <T,>(rows: Record<string, unknown>[]): T[] =>
+  rows.map(r => {
+    const copy: Record<string, unknown> = { ...r };
+    DATE_KEYS.forEach(k => { copy[k] = new Date(r[k] as string); });
+    return copy as T;
+  });
+
+const loadSaved = () => {
+  try {
+    const p = localStorage.getItem(KEY_PROJECTS);
+    const t = localStorage.getItem(KEY_TASKS);
+    if (p && t) return { projects: reviveDates<Project>(JSON.parse(p)), tasks: reviveDates<Task>(JSON.parse(t)) };
+  } catch {
+    // 壊れていたら初期データを使う
+  }
+  return loadTemplateData();
+};
+
+const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}`;
 
 function App() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [selectedProject, setSelectedProject] = useState<Project | undefined>();
-  const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>();
-  const [showProjectForm, setShowProjectForm] = useState(false);
-  type ViewType = 'list' | 'gantt' | 'detail' | 'evm' | 'project-input';
-  const [currentView, setCurrentView] = useState<ViewType>('list');
-  const [isMenuOpen, setIsMenuOpen] = useState(true);
-  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [data] = useState(loadSaved);
+  const [projects, setProjects] = useState<Project[]>(data.projects);
+  const [tasks, setTasks] = useState<Task[]>(data.tasks);
+  const [route, setRoute] = useState<Route>(parseRoute);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
 
-  // ローカルストレージからデータを読み込み、なければテンプレートデータを使用
   useEffect(() => {
-    const savedProjects = localStorage.getItem('progress-management-projects');
-    const savedTasks = localStorage.getItem('progress-management-tasks');
-    
-    if (savedProjects && savedTasks) {
-      // 保存されたデータがある場合は復元
-      const parsedProjects = JSON.parse(savedProjects).map((p: any) => ({
-        ...p,
-        startDate: new Date(p.startDate),
-        endDate: new Date(p.endDate),
-        createdAt: new Date(p.createdAt),
-        updatedAt: new Date(p.updatedAt)
-      }));
-      setProjects(parsedProjects);
-
-      const parsedTasks = JSON.parse(savedTasks).map((t: any) => ({
-        ...t,
-        startDate: new Date(t.startDate),
-        endDate: new Date(t.endDate),
-        createdAt: new Date(t.createdAt),
-        updatedAt: new Date(t.updatedAt)
-      }));
-      setTasks(parsedTasks);
-    } else {
-      // 初回起動時はテンプレートデータを使用
-      const templateData = loadTemplateData();
-      setProjects(templateData.projects);
-      setTasks(templateData.tasks);
-      
-      // テンプレートデータをローカルストレージに保存
-      localStorage.setItem('progress-management-projects', JSON.stringify(templateData.projects));
-      localStorage.setItem('progress-management-tasks', JSON.stringify(templateData.tasks));
-    }
+    const onHashChange = () => {
+      const next = parseRoute();
+      setRoute(prev => {
+        // タスクの入力欄を開閉しただけならスクロールは戻さない
+        const samePage = 'projectId' in prev && 'projectId' in next && prev.view === next.view && prev.projectId === next.projectId;
+        if (!samePage) mainRef.current?.scrollTo(0, 0);
+        return next;
+      });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  // データをローカルストレージに保存
-  useEffect(() => {
-    localStorage.setItem('progress-management-projects', JSON.stringify(projects));
-  }, [projects]);
+  useEffect(() => { localStorage.setItem(KEY_PROJECTS, JSON.stringify(projects)); }, [projects]);
+  useEffect(() => { localStorage.setItem(KEY_TASKS, JSON.stringify(tasks)); }, [tasks]);
 
-  useEffect(() => {
-    localStorage.setItem('progress-management-tasks', JSON.stringify(tasks));
-  }, [tasks]);
+  const title = titleOf(route);
+  const pageKey = route.view + ('taskId' in route && route.taskId ? '/task' : '');
+  useEffect(() => { trackPage(pageKey, title); }, [pageKey, title]);
 
-  // ユーザーメニューの外側をクリックしたときに閉じる
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      if (isUserModalOpen && !target.closest('.user-menu-container')) {
-        setIsUserModalOpen(false);
+  const saveProject = (input: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>, id?: string) => {
+    const now = new Date();
+    if (id) {
+      setProjects(prev => prev.map(p => (p.id === id ? { ...p, ...input, updatedAt: now } : p)));
+      trackEvent('register', { form: 'project_edit' });
+      go(`/projects/${id}`);
+    } else {
+      const project: Project = { ...input, id: newId('project'), createdAt: now, updatedAt: now };
+      setProjects(prev => [...prev, project]);
+      trackEvent('register', { form: 'project_new' });
+      go(`/projects/${project.id}`);
+    }
+  };
+
+  const deleteProject = (id: string) => {
+    if (!window.confirm('この案件とタスクを削除しますか？')) return;
+    setProjects(prev => prev.filter(p => p.id !== id));
+    setTasks(prev => prev.filter(t => t.projectId !== id));
+    go('/projects');
+  };
+
+  const saveTask = (task: Task) => {
+    setTasks(prev => (prev.some(t => t.id === task.id) ? prev.map(t => (t.id === task.id ? task : t)) : [...prev, task]));
+    trackEvent('register', { form: 'task' });
+  };
+
+  const deleteTask = (id: string) => {
+    if (!window.confirm('このタスクを削除しますか？')) return;
+    setTasks(prev => prev
+      .filter(t => t.id !== id)
+      .map(t => (t.dependencies?.includes(id) ? { ...t, dependencies: t.dependencies.filter(d => d !== id) } : t)));
+  };
+
+  const resetData = () => {
+    if (!window.confirm('入力した内容を消して、初期データに戻しますか？')) return;
+    const fresh = loadTemplateData();
+    setProjects(fresh.projects);
+    setTasks(fresh.tasks);
+    go('/');
+  };
+
+  const projectOf = (id: string) => projects.find(p => p.id === id);
+
+  const renderPage = () => {
+    switch (route.view) {
+      case 'home':
+        return <Home projects={projects} tasks={tasks} />;
+      case 'projects':
+        return <ProjectList projects={projects} tasks={tasks} onDelete={deleteProject} />;
+      case 'project-new':
+        return <ProjectForm onSave={input => saveProject(input)} />;
+      case 'project-edit': {
+        const project = projectOf(route.projectId);
+        return project ? <ProjectForm project={project} onSave={input => saveProject(input, project.id)} /> : <NotFound />;
       }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isUserModalOpen]);
-
-  const handleCreateProject = (projectData: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const newProject: Project = {
-      ...projectData,
-      id: Date.now().toString(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    
-    setProjects(prev => [...prev, newProject]);
-    setShowProjectForm(false);
-    setCurrentView('list' as ViewType);
-  };
-
-  const handleDeleteProject = (id: string) => {
-    if (window.confirm('この案件を削除しますか？')) {
-      setProjects(prev => prev.filter(p => p.id !== id));
-      setTasks(prev => prev.filter(t => t.projectId !== id));
-      if (selectedProject?.id === id) {
-        setSelectedProject(undefined);
+      case 'project': {
+        const project = projectOf(route.projectId);
+        return project ? (
+          <ProjectDetail
+            project={project}
+            tasks={tasks}
+            openTaskId={route.taskId}
+            onDeleteProject={() => deleteProject(project.id)}
+            onSaveTask={saveTask}
+            onDeleteTask={deleteTask}
+            newTaskId={() => newId('task')}
+          />
+        ) : <NotFound />;
       }
-    }
-  };
-
-  const handleSelectProject = (project: Project) => {
-    setSelectedProject(project);
-    setCurrentView('detail' as ViewType);
-  };
-
-  const handleCreateTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const newTask: Task = {
-      ...taskData,
-      id: Date.now().toString(),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    
-    setTasks(prev => [...prev, newTask]);
-  };
-
-  const handleUpdateTask = (updatedTask: Task) => {
-    setTasks(prev => prev.map(task => 
-      task.id === updatedTask.id ? updatedTask : task
-    ));
-  };
-
-  const handleDeleteTask = (id: string) => {
-    if (window.confirm('このタスクを削除しますか？')) {
-      setTasks(prev => prev.filter(task => task.id !== id));
-    }
-  };
-
-  const handleUpdateProject = (updatedProject: Project) => {
-    setProjects(prev => prev.map(project => 
-      project.id === updatedProject.id ? updatedProject : project
-    ));
-    setSelectedProject(updatedProject);
-  };
-
-  const handleBackToList = () => {
-    setCurrentView('list' as ViewType);
-    setSelectedProject(undefined);
-    setSelectedTaskId(undefined);
-  };
-
-  const handleClearSelectedTask = () => {
-    setSelectedTaskId(undefined);
-  };
-
-  const handleTaskClick = (task: Task) => {
-    // タスクが属するプロジェクトを見つけて選択
-    const project = projects.find(p => p.id === task.projectId);
-    if (project) {
-      setSelectedProject(project);
-      setSelectedTaskId(task.id);
-      setCurrentView('detail' as ViewType);
-      // タスク編集のため、プロジェクト詳細画面に遷移
-    }
-  };
-
-  const handleResetToTemplate = () => {
-    if (window.confirm('すべてのデータを削除してテンプレートデータに戻しますか？この操作は取り消せません。')) {
-      const templateData = loadTemplateData();
-      setProjects(templateData.projects);
-      setTasks(templateData.tasks);
-      setSelectedProject(undefined);
-      setCurrentView('list' as ViewType);
-      
-      // ローカルストレージもリセット
-      localStorage.setItem('progress-management-projects', JSON.stringify(templateData.projects));
-      localStorage.setItem('progress-management-tasks', JSON.stringify(templateData.tasks));
+      case 'gantt':
+        return <Gantt projects={projects} tasks={tasks} />;
+      case 'evm':
+        return <EVM projects={projects} tasks={tasks} />;
+      case 'reports':
+        return <Reports projects={projects} tasks={tasks} />;
     }
   };
 
   return (
-    <div className="App">
-      <Menu
-        activeTab={currentView === 'detail' ? 'list' : currentView as 'list' | 'gantt' | 'evm' | 'project-input'}
-        setActiveTab={(view) => setCurrentView(view as ViewType)}
-        isOpen={isMenuOpen}
-        onToggle={() => setIsMenuOpen(!isMenuOpen)}
-        onNewProject={() => setCurrentView('project-input' as ViewType)}
-        onResetToTemplate={handleResetToTemplate}
-      />
-
-      <div className={`app-content ${isMenuOpen ? 'menu-open' : 'menu-closed'}`}>
-        <header className="app-header">
-          <h1>進捗管理システム</h1>
-          <div className="header-stats">
-            <div className="header-user">
-              <div className="user-menu-container">
-                <div className="user-info" onClick={() => setIsUserModalOpen((v) => !v)} aria-haspopup="menu" aria-expanded={isUserModalOpen}>
-                  <div className="user-details">
-                    <span className="user-role">システム管理者</span>
-                    <span className="user-caret">{isUserModalOpen ? '▲' : '▼'}</span>
-                  </div>
-                </div>
-                {isUserModalOpen && (
-                  <div className="user-menu" role="menu">
-                    <div className="user-menu-header">システム太郎</div>
-                    <button className="user-menu-item" role="menuitem">マイページ</button>
-                    <div className="user-menu-sep" />
-                    <button className="user-menu-item" role="menuitem">個人設定</button>
-                    <button className="user-menu-item" role="menuitem">パスワード変更</button>
-                    <button className="user-menu-item" role="menuitem">メールアドレス変更</button>
-                    <button className="user-menu-item" role="menuitem">ソーシャルログイン設定</button>
-                    <div className="user-menu-sep" />
-                    <button className="user-menu-item danger" role="menuitem" onClick={() => setIsUserModalOpen(false)}>ログアウト</button>
-                  </div>
-                )}
-              </div>
+    <div className="app">
+      <header className="header">
+        <h1>進捗管理システム</h1>
+        <div className="user-menu-container">
+          <button className="user-button" onClick={() => setIsUserMenuOpen(v => !v)}>
+            橘真弥 ▾
+          </button>
+          {isUserMenuOpen && (
+            <div className="user-menu">
+              <button>個人設定</button>
+              <button>パスワード変更</button>
+              <button onClick={() => setIsUserMenuOpen(false)}>ログアウト</button>
             </div>
-          </div>
-        </header>
+          )}
+        </div>
+      </header>
 
-        <main className="app-main">
-          {currentView === ('list' as ViewType) ? (
-            <ProjectList
-              projects={projects}
-              onSelectProject={handleSelectProject}
-              onDeleteProject={handleDeleteProject}
-            />
-          ) : currentView === ('project-input' as ViewType) ? (
-            <ProjectInput
-              onSubmit={handleCreateProject}
-              onCancel={() => setCurrentView('list' as ViewType)}
-            />
-          ) : currentView === ('gantt' as ViewType) ? (
-            <GanttChart
-              projects={projects}
-              tasks={tasks}
-              selectedProject={selectedProject}
-              onTaskClick={handleTaskClick}
-            />
-          ) : currentView === ('evm' as ViewType) ? (
-            <EVMDashboard
-              projects={projects}
-              tasks={tasks}
-              onBack={handleBackToList}
-            />
-          ) : currentView === ('detail' as ViewType) && selectedProject ? (
-            <ProjectDetail
-              project={selectedProject}
-              tasks={tasks}
-              onBack={handleBackToList}
-              onCreateTask={handleCreateTask}
-              onUpdateTask={handleUpdateTask}
-              onDeleteTask={handleDeleteTask}
-              onUpdateProject={handleUpdateProject}
-              selectedTaskId={selectedTaskId}
-              onClearSelectedTask={handleClearSelectedTask}
-            />
-          ) : null}
+      <div className="body">
+        <Menu active={menuOf(route)} onSelect={id => go(id === 'home' ? '/' : `/${id}`)} onReset={resetData} />
+        <main className="main" ref={mainRef}>
+          {renderPage()}
         </main>
-
-        {showProjectForm && (
-          <ProjectForm
-            onSubmit={handleCreateProject}
-            onCancel={() => setShowProjectForm(false)}
-          />
-        )}
       </div>
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="page">
+      <h2>案件が見つかりません</h2>
+      <button onClick={() => go('/projects')}>案件一覧へ</button>
     </div>
   );
 }

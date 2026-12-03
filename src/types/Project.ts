@@ -1,11 +1,14 @@
+export type ProjectStatus = 'planning' | 'in-progress' | 'completed' | 'on-hold';
+export type TaskStatus = 'not-started' | 'in-progress' | 'completed';
+
 export interface Project {
   id: string;
   name: string;
+  client: string;
   description: string;
   startDate: Date;
   endDate: Date;
-  status: 'planning' | 'in-progress' | 'completed' | 'on-hold';
-  progress: number; // 0-100
+  status: ProjectStatus;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,20 +20,25 @@ export interface Task {
   description: string;
   startDate: Date;
   endDate: Date;
-  status: 'not-started' | 'in-progress' | 'completed';
-  progress: number; // 0-100
+  status: TaskStatus;
+  progress: number;    // 0-100
+  budget: number;      // 予算（円）
+  actualCost: number;  // 実績コスト（円）
   assignee?: string;
-  dependencies?: string[]; // Task IDs
+  dependencies?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
 
-export interface GanttItem {
-  id: string;
-  name: string;
-  startDate: Date;
-  endDate: Date;
-  progress: number;
-  type: 'project' | 'task';
-  dependencies?: string[];
-}
+export const projectStatusLabel: { [key in ProjectStatus]: string } = {
+  planning: '計画中',
+  'in-progress': '進行中',
+  completed: '完了',
+  'on-hold': '保留'
+};
+
+export const taskStatusLabel: { [key in TaskStatus]: string } = {
+  'not-started': '未開始',
+  'in-progress': '進行中',
+  completed: '完了'
+};
