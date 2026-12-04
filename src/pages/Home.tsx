@@ -39,7 +39,7 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
 
   const tables: { [key in CardId]: React.ReactNode } = {
     delayed: (
-      <table className="table">
+      <table className="table cards">
         <thead>
           <tr>
             <th>判定</th>
@@ -56,14 +56,14 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
         <tbody>
           {delayed.map(s => (
             <tr key={s.task.id}>
-              <td><Pill label={s.judgement} /></td>
-              <td className="wrap">{projectName(s.task.projectId)}</td>
-              <td className="wrap strong">{s.task.name}</td>
-              <td>{s.task.assignee || '—'}</td>
-              <td>{shortDate(s.task.endDate)}</td>
-              <td className="num">{s.task.progress}%</td>
-              <td className="num">{pct(s.planned)}</td>
-              <td className="num minus strong">{lateText(s)}</td>
+              <td data-label="判定"><Pill label={s.judgement} /></td>
+              <td data-label="案件" className="wrap">{projectName(s.task.projectId)}</td>
+              <td data-label="タスク" className="wrap strong">{s.task.name}</td>
+              <td data-label="担当">{s.task.assignee || '—'}</td>
+              <td data-label="期限">{shortDate(s.task.endDate)}</td>
+              <td data-label="進捗" className="num">{s.task.progress}%</td>
+              <td data-label="予定" className="num">{pct(s.planned)}</td>
+              <td data-label="遅れ" className="num minus strong">{lateText(s)}</td>
               <td className="actions"><button className="link" onClick={() => openTask(s.task)}>進捗を更新</button></td>
             </tr>
           ))}
@@ -74,7 +74,7 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
       </table>
     ),
     budget: (
-      <table className="table">
+      <table className="table cards">
         <thead>
           <tr>
             <th>判定</th>
@@ -91,14 +91,14 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
         <tbody>
           {byVariance.map(e => (
             <tr key={e.project.id}>
-              <td><Pill label={e.isOverBudget ? '予算超過' : e.judgement} /></td>
-              <td className="wrap strong">{e.project.name}</td>
-              <td className="wrap">{e.project.client || '—'}</td>
-              <td className="num">{yen(e.bac)}</td>
-              <td className="num">{yen(e.ac)}</td>
-              <td className="num">{pct(e.progress)}</td>
-              <td className="num">{yen(e.eac)}</td>
-              <td className={`num ${e.variance > 0 ? 'minus strong' : ''}`}>{e.variance > 0 ? '+' : ''}{yen(e.variance)}</td>
+              <td data-label="判定"><Pill label={e.isOverBudget ? '予算超過' : e.judgement} /></td>
+              <td data-label="案件" className="wrap strong">{e.project.name}</td>
+              <td data-label="顧客" className="wrap">{e.project.client || '—'}</td>
+              <td data-label="予算" className="num">{yen(e.bac)}</td>
+              <td data-label="使った費用" className="num">{yen(e.ac)}</td>
+              <td data-label="進捗" className="num">{pct(e.progress)}</td>
+              <td data-label="完成時の見込み" className="num">{yen(e.eac)}</td>
+              <td data-label="予算との差" className={`num ${e.variance > 0 ? 'minus strong' : ''}`}>{e.variance > 0 ? '+' : ''}{yen(e.variance)}</td>
               <td className="actions"><button className="link" onClick={() => go(`/projects/${e.project.id}`)}>開く</button></td>
             </tr>
           ))}
@@ -109,7 +109,7 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
       </table>
     ),
     soon: (
-      <table className="table">
+      <table className="table cards">
         <thead>
           <tr>
             <th>期限</th>
@@ -124,12 +124,12 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
         <tbody>
           {soon.map(s => (
             <tr key={s.task.id}>
-              <td>{shortDate(s.task.endDate)}</td>
-              <td className="num">{s.daysToDue === 0 ? '今日' : `${s.daysToDue}日`}</td>
-              <td className="wrap">{projectName(s.task.projectId)}</td>
-              <td className="wrap strong">{s.task.name}</td>
-              <td>{s.task.assignee || '—'}</td>
-              <td className="num">{s.task.progress}%</td>
+              <td data-label="期限">{shortDate(s.task.endDate)}</td>
+              <td data-label="残り" className="num">{s.daysToDue === 0 ? '今日' : `${s.daysToDue}日`}</td>
+              <td data-label="案件" className="wrap">{projectName(s.task.projectId)}</td>
+              <td data-label="タスク" className="wrap strong">{s.task.name}</td>
+              <td data-label="担当">{s.task.assignee || '—'}</td>
+              <td data-label="進捗" className="num">{s.task.progress}%</td>
               <td className="actions"><button className="link" onClick={() => openTask(s.task)}>進捗を更新</button></td>
             </tr>
           ))}
@@ -140,7 +140,7 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
       </table>
     ),
     active: (
-      <table className="table">
+      <table className="table cards">
         <thead>
           <tr>
             <th>案件</th>
@@ -155,16 +155,16 @@ export default function Home({ projects, tasks }: { projects: Project[]; tasks: 
         <tbody>
           {active.map(e => (
             <tr key={e.project.id}>
-              <td className="wrap strong"><button className="link plain" onClick={() => go(`/projects/${e.project.id}`)}>{e.project.name}</button></td>
-              <td className="wrap">{e.project.client || '—'}</td>
-              <td>{shortDate(e.project.startDate)}〜{shortDate(e.project.endDate)}</td>
-              <td>
+              <td data-label="案件" className="wrap strong"><button className="link plain" onClick={() => go(`/projects/${e.project.id}`)}>{e.project.name}</button></td>
+              <td data-label="顧客" className="wrap">{e.project.client || '—'}</td>
+              <td data-label="期間">{shortDate(e.project.startDate)}〜{shortDate(e.project.endDate)}</td>
+              <td data-label="進捗">
                 <span className={`meter ${e.isBehind ? 'late' : ''}`}><span style={{ width: pct(e.progress) }} /></span>
                 {pct(e.progress)}
               </td>
-              <td className="num">{pct(e.planned)}</td>
-              <td className={`num ${e.delayedTasks > 0 ? 'minus strong' : ''}`}>{e.delayedTasks > 0 ? `${e.delayedTasks}件` : '—'}</td>
-              <td><Pill label={e.judgement} /></td>
+              <td data-label="予定" className="num">{pct(e.planned)}</td>
+              <td data-label="遅れタスク" className={`num ${e.delayedTasks > 0 ? 'minus strong' : ''}`}>{e.delayedTasks > 0 ? `${e.delayedTasks}件` : '—'}</td>
+              <td data-label="判定"><Pill label={e.judgement} /></td>
             </tr>
           ))}
           {active.length === 0 && (

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Pill from '../Pill';
 import { Project, Task } from '../types/Project';
 import { BASE_DATE, shortDate, yen, getProjectEVM, getEVMSeries, ProjectEVM } from '../logic';
@@ -17,14 +17,14 @@ export default function EVM({ projects, tasks }: { projects: Project[]; tasks: T
   );
 
   return (
-    <div className="page">
+    <div className="page evm-page">
       <div className="page-head">
         <h2>EVM</h2>
         <span className="note">基準日 {BASE_DATE.toISOString().slice(0, 10)}</span>
       </div>
 
       <div className="table-scroll">
-        <table className="table">
+        <table className="table cards">
           <thead>
             <tr>
               <th>判定</th>
@@ -42,31 +42,35 @@ export default function EVM({ projects, tasks }: { projects: Project[]; tasks: T
           <tbody>
             {evms.map(e => (
               <tr key={e.project.id} className={e.project.id === selectedId ? 'selected' : ''}>
-                <td><Pill label={e.judgement} /></td>
-                <td className="wrap strong"><button className="link plain" onClick={() => setSelectedId(e.project.id)}>{e.project.name}</button></td>
-                <td className="num">{yen(e.bac)}</td>
-                <td className="num">{yen(e.pv)}</td>
-                <td className="num">{yen(e.ev)}</td>
-                <td className="num">{yen(e.ac)}</td>
-                <td className={`num ${e.spi < 0.9 && e.judgement !== '完了' ? 'minus' : ''}`}>{ratio(e.spi)}</td>
-                <td className={`num ${e.cpi < 0.95 && e.judgement !== '完了' ? 'minus' : ''}`}>{ratio(e.cpi)}</td>
-                <td className="num">{yen(e.eac)}</td>
-                <td className={`num ${e.variance > 0 ? 'minus strong' : ''}`}>{e.variance > 0 ? '+' : ''}{yen(e.variance)}</td>
+                <td data-label="判定"><Pill label={e.judgement} /></td>
+                <td data-label="案件" className="wrap strong"><button className="link plain" onClick={() => {
+                  setSelectedId(e.project.id);
+                  // スマホではグラフが上にあるので、上に戻す
+                  if (window.innerWidth <= 640) document.querySelector('.main')?.scrollTo({ top: 0, behavior: 'smooth' });
+                }}>{e.project.name}</button></td>
+                <td data-label="予算" className="num">{yen(e.bac)}</td>
+                <td data-label="計画" className="num">{yen(e.pv)}</td>
+                <td data-label="出来高" className="num">{yen(e.ev)}</td>
+                <td data-label="使った費用" className="num">{yen(e.ac)}</td>
+                <td data-label="SPI" className={`num ${e.spi < 0.9 && e.judgement !== '完了' ? 'minus' : ''}`}>{ratio(e.spi)}</td>
+                <td data-label="CPI" className={`num ${e.cpi < 0.95 && e.judgement !== '完了' ? 'minus' : ''}`}>{ratio(e.cpi)}</td>
+                <td data-label="完成時の見込み" className="num">{yen(e.eac)}</td>
+                <td data-label="予算との差" className={`num ${e.variance > 0 ? 'minus strong' : ''}`}>{e.variance > 0 ? '+' : ''}{yen(e.variance)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
-              <td></td>
-              <td>進行中の合計</td>
-              <td className="num">{yen(total.bac)}</td>
-              <td className="num">{yen(total.pv)}</td>
-              <td className="num">{yen(total.ev)}</td>
-              <td className="num">{yen(total.ac)}</td>
-              <td className="num">{total.pv > 0 ? ratio(total.ev / total.pv) : '—'}</td>
-              <td className="num">{total.ac > 0 ? ratio(total.ev / total.ac) : '—'}</td>
-              <td className="num">{yen(total.eac)}</td>
-              <td className="num">{total.eac - total.bac > 0 ? '+' : ''}{yen(total.eac - total.bac)}</td>
+              <td className="blank"></td>
+              <td className="strong">進行中の合計</td>
+              <td data-label="予算" className="num">{yen(total.bac)}</td>
+              <td data-label="計画" className="num">{yen(total.pv)}</td>
+              <td data-label="出来高" className="num">{yen(total.ev)}</td>
+              <td data-label="使った費用" className="num">{yen(total.ac)}</td>
+              <td data-label="SPI" className="num">{total.pv > 0 ? ratio(total.ev / total.pv) : '—'}</td>
+              <td data-label="CPI" className="num">{total.ac > 0 ? ratio(total.ev / total.ac) : '—'}</td>
+              <td data-label="完成時の見込み" className="num">{yen(total.eac)}</td>
+              <td data-label="予算との差" className="num">{total.eac - total.bac > 0 ? '+' : ''}{yen(total.eac - total.bac)}</td>
             </tr>
           </tfoot>
         </table>
@@ -77,15 +81,30 @@ export default function EVM({ projects, tasks }: { projects: Project[]; tasks: T
   );
 }
 
-const W = 900;
-const H = 300;
-const PAD = { left: 64, right: 16, top: 16, bottom: 28 };
+const PAD = { left: 52, right: 12, top: 16, bottom: 28 };
+// これより狭いグラフでは、数値の枠をグラフの下に出す
+const NARROW = 560;
 
 function EVMChart({ evm }: { evm: ProjectEVM }) {
   const points = getEVMSeries(evm);
   const [hover, setHover] = useState<number | null>(null);
+  const [W, setW] = useState(900);
   const svgRef = useRef<SVGSVGElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
+
+  // グラフの幅を画面の幅に合わせる（文字が小さくならないように）
+  useEffect(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    const fit = () => setW(Math.max(280, Math.round(el.clientWidth)));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   if (points.length < 2) return null;
+  const H = W < NARROW ? 240 : 300;
 
   const t0 = points[0].date.getTime();
   const t1 = points[points.length - 1].date.getTime();
@@ -109,10 +128,10 @@ function EVMChart({ evm }: { evm: ProjectEVM }) {
   const showBase = base > t0 && base < t1;
 
   // マウスの位置にいちばん近い日の点を選ぶ
-  const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
+  const pick = (clientX: number) => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const x = ((e.clientX - rect.left) / rect.width) * W;
+    const x = ((clientX - rect.left) / rect.width) * W;
     let best = 0;
     points.forEach((p, i) => {
       if (Math.abs(sx(p.date.getTime()) - x) < Math.abs(sx(points[best].date.getTime()) - x)) best = i;
@@ -133,9 +152,10 @@ function EVMChart({ evm }: { evm: ProjectEVM }) {
           <i className="c-bac" />予算（BAC）
         </span>
       </div>
-      <div className="chart-area">
+      <div className="chart-area" ref={areaRef}>
       <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="evm-chart" role="img" aria-label={`${evm.project.name} のEVMグラフ`}
-        onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+        onMouseMove={e => pick(e.clientX)} onMouseLeave={() => setHover(null)}
+        onTouchStart={e => pick(e.touches[0].clientX)} onTouchMove={e => pick(e.touches[0].clientX)}>
         {ticks.map(v => (
           <g key={v}>
             <line x1={PAD.left} x2={W - PAD.right} y1={sy(v)} y2={sy(v)} className="grid" />
@@ -166,7 +186,7 @@ function EVMChart({ evm }: { evm: ProjectEVM }) {
         <rect x={PAD.left} y={PAD.top} width={W - PAD.left - PAD.right} height={H - PAD.top - PAD.bottom} className="hit" />
       </svg>
       {hp && (
-        <div className={`chart-tip ${hx > W * 0.6 ? 'left' : ''}`} style={{ left: `${(hx / W) * 100}%` }}>
+        <div className={`chart-tip ${W < NARROW ? 'below' : hx > W * 0.6 ? 'left' : ''}`} style={W < NARROW ? undefined : { left: `${(hx / W) * 100}%` }}>
           <div className="tip-date">{fmtDateSlash(hp.date)}</div>
           <dl>
             <dt><i className="c-pv" />計画（PV）</dt><dd>{yen(hp.pv)}</dd>

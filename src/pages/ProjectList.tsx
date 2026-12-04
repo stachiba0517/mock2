@@ -45,7 +45,7 @@ export default function ProjectList({ projects, tasks, onDelete }: {
       </div>
 
       <div className="table-scroll">
-        <table className="table">
+        <table className="table cards">
           <thead>
             <tr>
               <th>判定</th>
@@ -62,17 +62,17 @@ export default function ProjectList({ projects, tasks, onDelete }: {
           <tbody>
             {rows.map(e => (
               <tr key={e.project.id}>
-                <td><Pill label={e.judgement} /></td>
-                <td className="wrap strong"><button className="link plain" onClick={() => go(`/projects/${e.project.id}`)}>{e.project.name}</button></td>
-                <td className="wrap">{e.project.client || '—'}</td>
-                <td>{period(e.project.startDate, e.project.endDate)}</td>
-                <td>
+                <td data-label="判定"><Pill label={e.judgement} /></td>
+                <td data-label="案件名" className="wrap strong"><button className="link plain" onClick={() => go(`/projects/${e.project.id}`)}>{e.project.name}</button></td>
+                <td data-label="顧客" className="wrap">{e.project.client || '—'}</td>
+                <td data-label="期間">{period(e.project.startDate, e.project.endDate)}</td>
+                <td data-label="進捗">
                   <span className={`meter ${e.isBehind ? 'late' : ''}`}><span style={{ width: pct(e.progress) }} /></span>
                   {pct(e.progress)}
                 </td>
-                <td className="num">{yen(e.bac)}</td>
-                <td className={`num ${e.isOverBudget ? 'minus strong' : ''}`}>{yen(e.eac)}</td>
-                <td className={`num ${e.delayedTasks > 0 ? 'minus' : ''}`}>{e.delayedTasks > 0 ? `${e.delayedTasks}件` : '—'}</td>
+                <td data-label="予算" className="num">{yen(e.bac)}</td>
+                <td data-label="完成時の見込み" className={`num ${e.isOverBudget ? 'minus strong' : ''}`}>{yen(e.eac)}</td>
+                <td data-label="遅れ" className={`num ${e.delayedTasks > 0 ? 'minus' : ''}`}>{e.delayedTasks > 0 ? `${e.delayedTasks}件` : '—'}</td>
                 <td className="actions">
                   <button className="link danger" onClick={() => onDelete(e.project.id)}>削除</button>
                 </td>

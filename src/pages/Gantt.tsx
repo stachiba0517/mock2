@@ -59,6 +59,7 @@ export default function Gantt({ projects, tasks }: { projects: Project[]; tasks:
         </div>
       </div>
 
+      <div className="gantt-scroll">
       <div className="gantt">
         <div className="gantt-row gantt-head">
           <div className="gantt-label">タスク</div>
@@ -112,6 +113,7 @@ export default function Gantt({ projects, tasks }: { projects: Project[]; tasks:
           );
         })}
         {shown.length === 0 && <p className="empty-box">表示する案件はありません</p>}
+      </div>
       </div>
     </div>
   );

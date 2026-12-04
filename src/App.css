@@ -1123,3 +1123,372 @@ button.danger {
     padding: 20px 16px 40px;
   }
 }
+
+/* 下のタブ（スマホだけ出す） */
+.tabbar {
+  display: none;
+}
+
+/* ガントチャートの横スクロール（スマホだけ効く） */
+.gantt-scroll {
+  min-width: 0;
+}
+
+/* スマホ */
+@media (max-width: 640px) {
+  .app {
+    height: 100dvh;
+  }
+
+  .header {
+    height: 52px;
+    padding: 0 12px 0 16px;
+  }
+
+  .menu-toggle,
+  .sidebar,
+  .user-name {
+    display: none;
+  }
+
+  .tabbar {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #fff;
+    border-top: 1px solid var(--border);
+  }
+
+  .tabbar button {
+    height: 52px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 2px solid transparent;
+  }
+
+  .tabbar button.active {
+    color: var(--accent-text);
+    font-weight: 700;
+    border-top-color: var(--accent);
+  }
+
+  .main > .page {
+    padding: 16px 12px 32px;
+  }
+
+  .page h2 {
+    font-size: 19px;
+  }
+
+  .page-head {
+    margin-bottom: 12px;
+  }
+
+  /* ホームのカード */
+  .stat-cards {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-card {
+    gap: 2px;
+    padding: 12px;
+  }
+
+  .stat-card.selected {
+    padding: 11px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+  }
+
+  .stat-panel-head {
+    padding: 12px;
+  }
+
+  /* 表を1行ずつのカードにする */
+  .table-scroll:has(> .table.cards) {
+    overflow: visible;
+  }
+
+  .table.cards,
+  .table.cards tbody,
+  .table.cards tfoot {
+    display: block;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .table.cards thead {
+    display: none;
+  }
+
+  .table.cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 12px;
+    margin-bottom: 8px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .table.cards td {
+    display: block;
+    padding: 0;
+    border: none;
+    text-align: left;
+    white-space: normal;
+    background: none;
+  }
+
+  .table.cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* 名前を上に大きく、判定を右上に */
+  .table.cards td.wrap.strong {
+    grid-row: 1;
+    grid-column: 1;
+    font-size: 15px;
+  }
+
+  .table.cards td.wrap.strong::before,
+  .table.cards td[data-label='判定']::before {
+    display: none;
+  }
+
+  .table.cards td[data-label='判定'] {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .table.cards td.free {
+    grid-column: 1 / -1;
+  }
+
+  .table.cards td.actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #edf0f4;
+  }
+
+  .table.cards td.actions:empty,
+  .table.cards td.blank {
+    display: none;
+  }
+
+  .table.cards td.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .table.cards tr.selected td,
+  .table.cards tbody tr:hover td {
+    background: none;
+  }
+
+  .table.cards tr.selected {
+    border: 2px solid var(--accent);
+    padding: 11px;
+  }
+
+  .table.cards tfoot tr {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .table.cards tfoot td.strong {
+    grid-column: 1 / -1;
+    font-size: 15px;
+  }
+
+  /* ホームの表は白い枠の中なので、カードを区切り線にする */
+  .stat-panel-body .table.cards tr {
+    margin: 0;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+  }
+
+  .stat-panel-body .table.cards tr:last-child {
+    border-bottom: none;
+  }
+
+  .stat-panel-body .table.cards td:first-child,
+  .stat-panel-body .table.cards td:last-child {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* 一覧の絞り込み */
+  .filter-bar input[type='search'] {
+    width: 100%;
+  }
+
+  .segmented {
+    display: flex;
+    width: 100%;
+  }
+
+  .segmented button {
+    flex: 1;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  /* 案件の詳細 */
+  .facts > div {
+    padding: 8px 12px;
+  }
+
+  .facts dd {
+    word-break: keep-all;
+  }
+
+  /* ガントチャートは横にスクロール、タスク名は左に固定 */
+  .gantt-scroll {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .gantt {
+    min-width: 640px;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .gantt-row {
+    grid-template-columns: 128px minmax(0, 1fr);
+  }
+
+  .gantt-label {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #fff;
+  }
+
+  .gantt-head .gantt-label {
+    background: #fafbfc;
+  }
+
+  .gantt-project .gantt-label {
+    background: #fafbfd;
+  }
+
+  .gantt-sub {
+    display: none;
+  }
+
+  /* ピボットは横にスクロール、左の列は固定（overflow: hidden だと固定が効かない） */
+  .table.pivot {
+    overflow: visible;
+  }
+
+  .table-scroll:has(> .table.pivot) {
+    border-radius: var(--radius);
+  }
+
+  .table.pivot th:first-child,
+  .table.pivot td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  .table.pivot tbody th,
+  .table.pivot td:first-child {
+    background: #fff;
+  }
+
+  .table.pivot tfoot td:first-child {
+    background: var(--accent-soft);
+  }
+
+  .pivot-controls {
+    padding: 12px;
+  }
+
+  /* EVM：グラフを表より上に出す（案件を押すとすぐ見える） */
+  .evm-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .evm-page .page-head {
+    order: -2;
+  }
+
+  .evm-page .chart-box {
+    order: -1;
+    margin: 0 0 12px;
+    padding: 12px;
+  }
+
+  .evm-chart {
+    touch-action: pan-y;
+  }
+
+  .chart-tip.below {
+    position: static;
+    transform: none;
+    min-width: 0;
+    margin-top: 8px;
+  }
+
+  .chart-tip.below dl {
+    grid-template-columns: 1fr auto;
+  }
+
+  /* タスクの入力は画面いっぱいに */
+  .modal-overlay {
+    align-items: flex-end;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 14px 14px 0 0;
+    padding: 16px;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
+
+  /* iPhone で入力時に画面が拡大されないよう 16px にする */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

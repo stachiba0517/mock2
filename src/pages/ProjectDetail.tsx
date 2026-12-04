@@ -69,7 +69,7 @@ export default function ProjectDetail({ project, tasks, openTaskId, onDeleteProj
         <button className="primary" onClick={() => go(`${base}/tasks/new`)}>タスクを追加</button>
       </div>
       <div className="table-scroll">
-        <table className="table">
+        <table className="table cards">
           <thead>
             <tr>
               <th>判定</th>
@@ -88,19 +88,19 @@ export default function ProjectDetail({ project, tasks, openTaskId, onDeleteProj
           <tbody>
             {rows.map(s => (
               <tr key={s.task.id}>
-                <td><Pill label={s.judgement} /></td>
-                <td className="wrap strong">{s.task.name}</td>
-                <td>{s.task.assignee || '—'}</td>
-                <td>{shortDate(s.task.startDate)}</td>
-                <td className={s.judgement === '期限超過' ? 'minus' : ''}>{shortDate(s.task.endDate)}</td>
-                <td>
+                <td data-label="判定"><Pill label={s.judgement} /></td>
+                <td data-label="タスク" className="wrap strong">{s.task.name}</td>
+                <td data-label="担当">{s.task.assignee || '—'}</td>
+                <td data-label="開始">{shortDate(s.task.startDate)}</td>
+                <td data-label="終了" className={s.judgement === '期限超過' ? 'minus' : ''}>{shortDate(s.task.endDate)}</td>
+                <td data-label="進捗">
                   <span className={`meter ${s.judgement === '期限超過' || s.judgement === '遅れ' ? 'late' : ''}`}><span style={{ width: `${s.task.progress}%` }} /></span>
                   {s.task.progress}%
                 </td>
-                <td className="num">{pct(s.planned)}</td>
-                <td className="num">{yen(s.task.budget)}</td>
-                <td className={`num ${s.task.actualCost > s.task.budget ? 'minus' : ''}`}>{yen(s.task.actualCost)}</td>
-                <td className="free">{(s.task.dependencies || []).map(nameOf).filter(Boolean).join('、') || '—'}</td>
+                <td data-label="予定" className="num">{pct(s.planned)}</td>
+                <td data-label="予算" className="num">{yen(s.task.budget)}</td>
+                <td data-label="使った費用" className={`num ${s.task.actualCost > s.task.budget ? 'minus' : ''}`}>{yen(s.task.actualCost)}</td>
+                <td data-label="前のタスク" className="free">{(s.task.dependencies || []).map(nameOf).filter(Boolean).join('、') || '—'}</td>
                 <td className="actions">
                   <button className="link" onClick={() => go(`${base}/tasks/${s.task.id}`)}>編集</button>
                   <button className="link danger" onClick={() => onDeleteTask(s.task.id)}>削除</button>

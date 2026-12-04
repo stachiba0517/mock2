@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './App.css';
-import Menu from './Menu';
+import Menu, { menuItems } from './Menu';
 import { Project, Task } from './types/Project';
 import { loadTemplateData } from './data/templateData';
 import { trackEvent, trackPage } from './analytics';
@@ -158,7 +158,7 @@ function App() {
         <h1 className="brand"><span className="brand-mark">進</span>進捗管理</h1>
         <div className="user-menu-container">
           <button className="user-button" onClick={() => setIsUserMenuOpen(v => !v)}>
-            <span className="avatar">橘</span>橘真弥 ▾
+            <span className="avatar">橘</span><span className="user-name">橘真弥 ▾</span>
           </button>
           {isUserMenuOpen && (
             <div className="user-menu">
@@ -186,6 +186,15 @@ function App() {
           {renderPage()}
         </main>
       </div>
+
+      {/* スマホでは左のメニューの代わりに、下にタブを出す */}
+      <nav className="tabbar">
+        {menuItems.map(item => (
+          <button key={item.id} className={menuOf(route) === item.id ? 'active' : ''} onClick={() => go(item.id === 'home' ? '/' : `/${item.id}`)}>
+            {item.id === 'gantt' ? 'ガント' : item.label}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
